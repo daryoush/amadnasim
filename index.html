@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Amad Nasim — Interactive Dowr-e Doyek Rhythm Circle & Measure Sequencer PWA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Amad Nasim" />
+  <title>Amad Nasim — Dowr-e Doyek Rhythm Circle</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-alt: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --dum: #f97316;
+      --tak: #38bdf8;
+      --ka: #a78bfa;
+      --rest: #64748b;
+      --accent: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.01em;
+    }
+    header p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .badge {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 880px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: #e2e8f0;
+    }
+    .circle-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    svg#rhythmCircle {
+      width: 100%;
+      max-width: 330px;
+      height: auto;
+      display: block;
+    }
+    .now-playing {
+      margin-top: 10px;
+      text-align: center;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      width: 100%;
+    }
+    .now-playing .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .now-playing .title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      width: 100%;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #273549;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.15s, transform 0.05s;
+    }
+    button:hover { background: #33445c; }
+    button:active { transform: translateY(1px); }
+    button.primary {
+      background: var(--accent);
+      color: #06281e;
+      border-color: var(--accent);
+    }
+    button.primary:hover { background: #34d399; }
+    button.danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    button.danger:hover { background: rgba(239, 68, 68, 0.26); }
+    .tempo-box {
+      width: 100%;
+      margin-top: 12px;
+      background: var(--panel-alt);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tempo-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+    input[type="range"] { width: 100%; }
+    .field-group {
+      margin-bottom: 12px;
+    }
+    .field-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: #fff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92rem;
+    }
+    .error-msg {
+      color: #fca5a5;
+      font-size: 0.82rem;
+      margin-top: 4px;
+      min-height: 18px;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .queue-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+    .queue-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 32px;
+      align-items: center;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #273549;
+      border: 1px solid var(--border);
+    }
+    .chip.intro {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: rgba(249, 115, 22, 0.45);
+      color: #fdba74;
+    }
+    .chip.active {
+      outline: 2px solid var(--accent);
+      background: rgba(16, 185, 129, 0.22);
+    }
+    .chip button {
+      padding: 0 4px;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.85rem;
+    }
+    .lines-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 10px;
+    }
+    .line-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .line-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .measure-btn {
+      width: 100%;
+      text-align: left;
+      margin-bottom: 6px;
+      padding: 7px 9px;
+      background: #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .measure-btn:last-child { margin-bottom: 0; }
+    .measure-meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: block;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      color: #cbd5e1;
+    }
+    #installBtn { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Âmad Nasim — Dowr-e Doyek Rhythm Circle</h1>
+        <p>Maqâm Râst · Form: Naqš · 8/8 Doyek (1/8 1/4 1/8 1/4 1/4)</p>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button id="installBtn" class="primary">Install App</button>
+        <span class="badge">PWA Offline Ready</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left: Circle & Transport -->
+      <div class="card circle-wrap">
+        <svg id="rhythmCircle" viewBox="0 0 340 340" aria-label="Rhythm Circle Visualizer"></svg>
+
+        <div class="now-playing">
+          <div class="label">Now Playing</div>
+          <div class="title" id="nowPlayingTitle">Base Dowr-e Doyek (8/8)</div>
+        </div>
+
+        <div class="controls-row">
+          <button id="playStopBtn" class="primary" style="flex:1;">▶ Play</button>
+          <button id="playBaseBtn">Play Base Only</button>
+        </div>
+
+        <div class="tempo-box">
+          <div class="tempo-header">
+            <span>Tempo (Eighth-Note ♪)</span>
+            <strong><span id="bpmVal">138</span> BPM</strong>
+          </div>
+          <input id="bpmSlider" type="range" min="60" max="220" value="138" />
+          <label class="checkbox-row">
+            <input type="checkbox" id="loopToggle" checked />
+            <span>Loop active sequence</span>
+          </label>
+        </div>
+
+        <div class="legend">
+          <span><i class="dot" style="background:var(--dum)"></i>DUM (Bass)</span>
+          <span><i class="dot" style="background:var(--tak)"></i>TAK (Rim)</span>
+          <span><i class="dot" style="background:var(--ka)"></i>KA (Sub)</span>
+          <span><i class="dot" style="background:var(--rest)"></i>REST</span>
+        </div>
+      </div>
+
+      <!-- Right: Text Editor & Measure Sequencer -->
+      <div class="card">
+        <h2>Pattern & Timing Divisions (Live Editable)</h2>
+        <div class="field-group">
+          <label for="divisionsInput">Timing Divisions (fractions like 1/8, 1/16, 1/4 & dotted like 1/8., 1/4.)</label>
+          <input id="divisionsInput" type="text" value="1/8 1/4 1/8 1/4 1/4" />
+        </div>
+        <div class="field-group">
+          <label for="strokesInput">Stroke Pattern (dum, tak, ka, rest)</label>
+          <input id="strokesInput" type="text" value="dum tak tak dum tak" />
+          <div class="error-msg" id="parseError"></div>
+        </div>
+
+        <h2 style="margin-top:16px;">Sequence Queue</h2>
+        <div class="queue-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:0.8rem; color:var(--muted);">Auto-plays Base Doyek intro on every new Play when measures are queued.</span>
+            <div style="display:flex; gap:6px;">
+              <button id="queueAllBtn">Queue All 12</button>
+              <button id="clearQueueBtn" class="danger">Clear Queue</button>
+            </div>
+          </div>
+          <div class="queue-chips" id="queueChips"></div>
+        </div>
+
+        <h2>Âmad Nasim Measures (6 Lines · 2 Measures per Line)</h2>
+        <div class="lines-grid" id="linesGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BASE_DOYEK = {
+      id: "BASE",
+      label: "Base Dowr-e Doyek",
+      divisions: "1/8 1/4 1/8 1/4 1/4",
+      strokes: "dum tak tak dum tak"
+    };
+
+    const MEASURES = [
+      { id: "M1", line: 1, lyric: "â-mad na-si-", divisions: "1/8 1/8 1/8 1/16 1/16 1/16 1/16 1/4", strokes: "rest tak ka tak ka tak ka tak" },
+      { id: "M2", line: 1, lyric: "me sob-ho dâm", divisions: "1/8 1/16 1/16 1/8 1/8 1/4 1/4", strokes: "dum tak ka tak dum tak rest" },
+      { id: "M3", line: 2, lyric: "tar-sam ke â ko-", divisions: "1/8 1/8 1/8 1/8 1/8 1/8 1/4", strokes: "rest tak ka tak dum ka tak" },
+      { id: "M4", line: 2, lyric: "-zâ-raš ko-nad mâ", divisions: "1/8 1/16 1/16 1/8 1/8 1/4 1/4", strokes: "dum tak ka tak dum rest rest" },
+      { id: "M5", line: 3, lyric: "tah-ri ke zol-", divisions: "1/8 1/8 1/4 1/8 1/8 1/4", strokes: "rest tak ka dum ka tak" },
+      { id: "M6", line: 3, lyric: "fe 'an-ba-raš", divisions: "1/8 1/8 1/4 1/8 1/4 1/8", strokes: "dum tak ka dum tak rest" },
+      { id: "M7", line: 4, lyric: "tah-ri ke zol-", divisions: "1/8 1/8 1/4 1/8 1/8 1/4", strokes: "rest tak ka dum ka tak" },
+      { id: "M8", line: 4, lyric: "fe 'an-ba-raš", divisions: "1/8 1/8 1/4 1/8 1/4 1/8", strokes: "dum tak ka dum rest rest" },
+      { id: "M9", line: 5, lyric: "az xâ-bo-bi-", divisions: "1/8 1/8 1/8 1/16 1/16 1/16 1/16 1/4", strokes: "rest tak ka tak ka tak ka tak" },
+      { id: "M10", line: 5, lyric: "dâ-raš ko-nad a mân", divisions: "1/8 1/16 1/16 1/8 1/8 1/4 1/4", strokes: "dum tak ka tak dum rest rest" },
+      { id: "M11", line: 6, lyric: "az xâ-bo-bi-", divisions: "1/8 1/8 1/8 1/8 1/8 1/8 1/4", strokes: "rest tak ka tak dum ka tak" },
+      { id: "M12", line: 6, lyric: "dâ-raš ko-nad", divisions: "1/8 1/16 1/16 1/8 1/8 1/4 1/4", strokes: "dum tak ka tak dum rest rest" }
+    ];
+
+    let queue = [];
+    let isPlaying = false;
+    let baseOnlyMode = false;
+    let bpm = 138;
+    let audioCtx = null;
+    let rafId = null;
+    let playRunId = 0;
+
+    const divisionsInput = document.getElementById("divisionsInput");
+    const strokesInput = document.getElementById("strokesInput");
+    const parseError = document.getElementById("parseError");
+    const svg = document.getElementById("rhythmCircle");
+    const playStopBtn = document.getElementById("playStopBtn");
+    const playBaseBtn = document.getElementById("playBaseBtn");
+    const bpmSlider = document.getElementById("bpmSlider");
+    const bpmVal = document.getElementById("bpmVal");
+    const loopToggle = document.getElementById("loopToggle");
+    const queueChips = document.getElementById("queueChips");
+    const linesGrid = document.getElementById("linesGrid");
+    const nowPlayingTitle = document.getElementById("nowPlayingTitle");
+
+    function parseTokenDuration(tok) {
+      const clean = tok.trim();
+      const dotted = clean.endsWith(".");
+      const fracPart = dotted ? clean.slice(0, -1) : clean;
+      const parts = fracPart.split("/");
+      if (parts.length !== 2) return null;
+      const num = parseFloat(parts[0]);
+      const den = parseFloat(parts[1]);
+      if (!num || !den || num <= 0 || den <= 0) return null;
+      let val = num / den;
+      if (dotted) val *= 1.5;
+      return val;
+    }
+
+    function parsePattern(divStr, strokeStr) {
+      const divTokens = divStr.trim().split(/[\s,]+/).filter(Boolean);
+      const strokeTokens = strokeStr.trim().toLowerCase().split(/[\s,]+/).filter(Boolean);
+      if (!divTokens.length) return { error: "Enter at least one timing division (e.g. 1/8 1/4)." };
+      if (!strokeTokens.length) return { error: "Enter at least one stroke (dum, tak, ka, rest)." };
+
+      const durations = [];
+      for (const t of divTokens) {
+        const d = parseTokenDuration(t);
+        if (d === null) return { error: `Invalid division "${t}". Use formats like 1/8, 1/16, 1/8.` };
+        durations.push(d);
+      }
+
+      const validStrokes = new Set(["dum", "tak", "ka", "rest", "-"]);
+      for (const s of strokeTokens) {
+        if (!validStrokes.has(s)) return { error: `Unknown stroke "${s}". Use dum, tak, ka, or rest.` };
+      }
+
+      const total = durations.reduce((a, b) => a + b, 0);
+      let cursor = 0;
+      const events = durations.map((dur, i) => {
+        const rawStroke = strokeTokens[i % strokeTokens.length];
+        const stroke = rawStroke === "-" ? "rest" : rawStroke;
+        const ev = {
+          index: i,
+          start: cursor,
+          duration: dur,
+          angle: (cursor / total) * 360,
+          stroke,
+          label: divTokens[i]
+        };
+        cursor += dur;
+        return ev;
+      });
+
+      return { events, total, error: "" };
+    }
+
+    function strokeColor(stroke) {
+      if (stroke === "dum") return "#f97316";
+      if (stroke === "tak") return "#38bdf8";
+      if (stroke === "ka") return "#a78bfa";
+      return "#64748b";
+    }
+
+    function renderCircle(events, activeIndex = -1, handAngle = 0) {
+      const cx = 170, cy = 170, r = 122;
+      let html = `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0b1220" stroke="#334155" stroke-width="3" />
+      `;
+
+      // 8 eighth-note reference ticks (Doyek slots 1, 2, 4, 5, 7 highlighted)
+      const doyekSlots = new Set([0, 1, 3, 4, 6]);
+      for (let s = 0; s < 8; s++) {
+        const deg = (s / 8) * 360;
+        const rad = ((deg - 90) * Math.PI) / 180;
+        const isDoyek = doyekSlots.has(s);
+        const r1 = r - (isDoyek ? 12 : 6);
+        const r2 = r + (isDoyek ? 6 : 2);
+        const x1 = cx + r1 * Math.cos(rad);
+        const y1 = cy + r1 * Math.sin(rad);
+        const x2 = cx + r2 * Math.cos(rad);
+        const y2 = cy + r2 * Math.sin(rad);
+        html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+          stroke="${isDoyek ? "#475569" : "#1e293b"}" stroke-width="${isDoyek ? 2.5 : 1.5}" />`;
+      }
+
+      // Sweep hand
+      const handRad = ((handAngle - 90) * Math.PI) / 180;
+      const hx = cx + (r - 14) * Math.cos(handRad);
+      const hy = cy + (r - 14) * Math.sin(handRad);
+      html += `<line x1="${cx}" y1="${cy}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}"
+        stroke="#10b981" stroke-width="3" stroke-linecap="round" />`;
+      html += `<circle cx="${cx}" cy="${cy}" r="6" fill="#10b981" />`;
+
+      // Stroke nodes
+      events.forEach((ev, idx) => {
+        const rad = ((ev.angle - 90) * Math.PI) / 180;
+        const nx = cx + r * Math.cos(rad);
+        const ny = cy + r * Math.sin(rad);
+        const lx = cx + (r + 24) * Math.cos(rad);
+        const ly = cy + (r + 24) * Math.sin(rad);
+        const isActive = idx === activeIndex;
+        const col = strokeColor(ev.stroke);
+        const radius = isActive ? 14 : (ev.stroke === "rest" ? 7 : 10);
+
+        html += `
+          <circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="${radius}"
+            fill="${ev.stroke === "rest" ? "#0f172a" : col}"
+            stroke="${isActive ? "#ffffff" : col}" stroke-width="${isActive ? 3 : 2}" />
+          <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="${isActive ? "#ffffff" : "#cbd5e1"}"
+            font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="middle">
+            ${ev.stroke.toUpperCase()}
+          </text>
+        `;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playStrokeSound(stroke, time) {
+      if (!audioCtx || stroke === "rest") return;
+      const now = time || audioCtx.currentTime;
+
+      if (stroke === "dum") {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.24);
+        gain.gain.setValueAtTime(0.85, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.29);
+      } else if (stroke === "tak" || stroke === "ka") {
+        const isKa = stroke === "ka";
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(isKa ? 620 : 440, now);
+        osc.frequency.exponentialRampToValueAtTime(isKa ? 290 : 195, now + 0.09);
+        gain.gain.setValueAtTime(isKa ? 0.35 : 0.65, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+
+        // Crisp rim noise burst
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.06);
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "highpass";
+        filter.frequency.value = isKa ? 2400 : 1600;
+        const nGain = audioCtx.createGain();
+        nGain.gain.setValueAtTime(isKa ? 0.25 : 0.45, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(audioCtx.destination);
+        noise.start(now);
+      }
+    }
+
+    function updatePreviewFromInputs() {
+      const parsed = parsePattern(divisionsInput.value, strokesInput.value);
+      parseError.textContent = parsed.error;
+      if (!parsed.error) {
+        renderCircle(parsed.events, -1, 0);
+      }
+    }
+
+    function buildPlaylist() {
+      if (baseOnlyMode || queue.length === 0) {
+        const custom = parsePattern(divisionsInput.value, strokesInput.value);
+        if (!baseOnlyMode && !custom.error) {
+          return [{ label: "Custom / Base Doyek", divisions: divisionsInput.value, strokes: strokesInput.value, isIntro: false }];
+        }
+        return [{ ...BASE_DOYEK, isIntro: false }];
+      }
+      return [
+        { ...BASE_DOYEK, label: "Base Doyek Intro", isIntro: true },
+        ...queue.map((m, idx) => ({ ...m, queueIdx: idx, isIntro: false }))
+      ];
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      playRunId++;
+      if (rafId) cancelAnimationFrame(rafId);
+      playStopBtn.textContent = "▶ Play";
+      renderQueueChips(-1);
+      updatePreviewFromInputs();
+    }
+
+    function startPlayback(forceBaseOnly = false) {
+      stopPlayback();
+      baseOnlyMode = forceBaseOnly;
+      ensureAudio();
+
+      const playlist = buildPlaylist();
+      const compiled = [];
+      for (const item of playlist) {
+        const parsed = parsePattern(item.divisions, item.strokes);
+        if (parsed.error) {
+          parseError.textContent = parsed.error;
+          return;
+        }
+        compiled.push({ ...item, parsed });
+      }
+
+      isPlaying = true;
+      playStopBtn.textContent = "■ Stop";
+      const runId = ++playRunId;
+
+      let stepIdx = 0;
+      let stepStartTime = audioCtx.currentTime + 0.04;
+      let scheduledUpTo = -1;
+
+      function tick() {
+        if (!isPlaying || runId !== playRunId) return;
+        const now = audioCtx.currentTime;
+        const current = compiled[stepIdx];
+        // bpm is eighth-note BPM (1 eighth = 1/8 whole note)
+        const secPerWhole = (60 / bpm) * 8;
+        const stepDuration = current.parsed.total * secPerWhole;
+
+        if (scheduledUpTo < stepIdx) {
+          nowPlayingTitle.textContent = current.lyric ? `${current.id} — ${current.lyric}` : current.label;
+          divisionsInput.value = current.divisions;
+          strokesInput.value = current.strokes;
+          renderQueueChips(current.isIntro ? "intro" : current.queueIdx);
+
+          current.parsed.events.forEach(ev => {
+            const evTime = stepStartTime + ev.start * secPerWhole;
+            playStrokeSound(ev.stroke, evTime);
+          });
+          scheduledUpTo = stepIdx;
+        }
+
+        const elapsed = now - stepStartTime;
+        if (elapsed >= stepDuration) {
+          stepStartTime += stepDuration;
+          stepIdx++;
+          if (stepIdx >= compiled.length) {
+            if (loopToggle.checked) {
+              // On loop, skip re-playing intro if queue has items
+              stepIdx = compiled.length > 1 ? 1 : 0;
+              scheduledUpTo = stepIdx - 1;
+            } else {
+              stopPlayback();
+              return;
+            }
+          }
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+
+        const progress = Math.max(0, Math.min(1, elapsed / stepDuration));
+        const handAngle = progress * 360;
+        let activeEvIdx = -1;
+        for (let i = 0; i < current.parsed.events.length; i++) {
+          const ev = current.parsed.events[i];
+          const evStartSec = ev.start * secPerWhole;
+          const evEndSec = (ev.start + ev.duration) * secPerWhole;
+          if (elapsed >= evStartSec && elapsed < evEndSec) {
+            activeEvIdx = i;
+            break;
+          }
+        }
+
+        renderCircle(current.parsed.events, activeEvIdx, handAngle);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function renderQueueChips(activeMarker = -1) {
+      if (queue.length === 0) {
+        queueChips.innerHTML = `<span style="font-size:0.82rem; color:var(--muted);">Queue empty — Play will run Base Dowr-e Doyek (1/8 1/4 1/8 1/4 1/4).</span>`;
+        return;
+      }
+      let html = `<span class="chip intro ${activeMarker === "intro" ? "active" : ""}">Intro: Base Doyek</span>`;
+      queue.forEach((m, idx) => {
+        html += `
+          <span class="chip ${activeMarker === idx ? "active" : ""}">
+            ${m.id}
+            <button title="Remove" onclick="removeFromQueue(${idx})">×</button>
+          </span>
+        `;
+      });
+      queueChips.innerHTML = html;
+    }
+
+    window.removeFromQueue = function(idx) {
+      queue.splice(idx, 1);
+      renderQueueChips();
+      if (isPlaying) startPlayback(false);
+    };
+
+    function addMeasure(m) {
+      baseOnlyMode = false;
+      queue.push({ ...m });
+      divisionsInput.value = m.divisions;
+      strokesInput.value = m.strokes;
+      nowPlayingTitle.textContent = `${m.id} — ${m.lyric}`;
+      renderQueueChips();
+      updatePreviewFromInputs();
+    }
+
+    function renderMeasuresUI() {
+      let html = "";
+      for (let line = 1; line <= 6; line++) {
+        const lineMeasures = MEASURES.filter(m => m.line === line);
+        html += `
+          <div class="line-card">
+            <div class="line-header">
+              <span>Line ${line}</span>
+              <button onclick="queueLine(${line})" style="padding:3px 8px; font-size:0.75rem;">+ Line ${line}</button>
+            </div>
+            ${lineMeasures.map(m => `
+              <button class="measure-btn" onclick="queueMeasureById('${m.id}')">
+                <div>
+                  <strong>${m.id}</strong> <span style="color:#cbd5e1;">(${m.lyric})</span>
+                  <span class="measure-meta">${m.divisions} · ${m.strokes}</span>
+                </div>
+                <span>+</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+      }
+      linesGrid.innerHTML = html;
+    }
+
+    window.queueMeasureById = function(id) {
+      const m = MEASURES.find(x => x.id === id);
+      if (m) addMeasure(m);
+    };
+
+    window.queueLine = function(lineNum) {
+      const lineMeasures = MEASURES.filter(m => m.line === lineNum);
+      lineMeasures.forEach(m => addMeasure(m));
+    };
+
+    document.getElementById("queueAllBtn").addEventListener("click", () => {
+      MEASURES.forEach(m => addMeasure(m));
+    });
+
+    document.getElementById("clearQueueBtn").addEventListener("click", () => {
+      stopPlayback();
+      queue = [];
+      baseOnlyMode = false;
+      divisionsInput.value = BASE_DOYEK.divisions;
+      strokesInput.value = BASE_DOYEK.strokes;
+      nowPlayingTitle.textContent = `${BASE_DOYEK.label} (8/8)`;
+      renderQueueChips();
+      updatePreviewFromInputs();
+    });
+
+    playStopBtn.addEventListener("click", () => {
+      if (isPlaying) stopPlayback();
+      else startPlayback(false);
+    });
+
+    playBaseBtn.addEventListener("click", () => {
+      divisionsInput.value = BASE_DOYEK.divisions;
+      strokesInput.value = BASE_DOYEK.strokes;
+      nowPlayingTitle.textContent = `${BASE_DOYEK.label} (8/8)`;
+      startPlayback(true);
+    });
+
+    bpmSlider.addEventListener("input", () => {
+      bpm = parseInt(bpmSlider.value, 10);
+      bpmVal.textContent = bpm;
+    });
+
+    divisionsInput.addEventListener("input", updatePreviewFromInputs);
+    strokesInput.addEventListener("input", updatePreviewFromInputs);
+
+    // PWA Service Worker & Install Prompt
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = "inline-block";
+    });
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = "none";
+    });
+
+    renderMeasuresUI();
+    renderQueueChips();
+    updatePreviewFromInputs();
+  </script>
+</body>
+</html>

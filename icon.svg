@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0f172a"/>
+  <circle cx="256" cy="256" r="176" fill="#0b1220" stroke="#334155" stroke-width="14"/>
+  <line x1="256" y1="256" x2="256" y2="112" stroke="#10b981" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="18" fill="#10b981"/>
+  <!-- Doyek 8/8 nodes: 0deg (DUM), 45deg (TAK), 135deg (TAK), 180deg (DUM), 270deg (TAK) -->
+  <circle cx="256" cy="80" r="24" fill="#f97316"/>
+  <circle cx="380.5" cy="131.5" r="20" fill="#38bdf8"/>
+  <circle cx="380.5" cy="380.5" r="20" fill="#38bdf8"/>
+  <circle cx="256" cy="432" r="24" fill="#f97316"/>
+  <circle cx="80" cy="256" r="20" fill="#38bdf8"/>
+</svg>
