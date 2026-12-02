@@ -2,706 +2,738 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Amad Nasim — Dowr-e Doyek Rhythm Circle</title>
+  <meta name="description" content="Amad Nasim — Interactive Dowr-e Doyek (8/8) Rhythm Circle & Measure Sequencer PWA" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>Amad Nasim — Dowr-e Doyek Rhythm Circle</title>
   <style>
     :root {
       --bg: #0f172a;
       --panel: #1e293b;
-      --panel-2: #273549;
+      --panel-alt: #162032;
       --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --dum: #f97316;
-      --tak: #22d3ee;
+      --dum: #f59e0b;
+      --tak: #38bdf8;
       --ka: #a78bfa;
       --rest: #64748b;
-      --ok: #34d399;
-      --warn: #fbbf24;
-      --err: #f87171;
+      --accent: #10b981;
+      --danger: #ef4444;
     }
-    * { box-sizing: border-box; }
-    body {
+
+    * {
+      box-sizing: border-box;
       margin: 0;
+      padding: 0;
+    }
+
+    body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.4;
     }
+
     header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 16px 24px;
-      background: #0b1120;
-      border-bottom: 1px solid var(--border);
     }
-    header h1 {
-      margin: 0;
-      font-size: 1.25rem;
+
+    .title-group h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
-    header h1 span.badge {
-      font-size: 0.75rem;
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 2px 8px;
-      border-radius: 999px;
+
+    .title-group p {
+      font-size: 0.8rem;
+      color: var(--muted);
     }
+
     .header-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    main {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 20px;
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 20px;
-    }
-    @media (max-width: 920px) {
-      main { grid-template-columns: 1fr; }
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-    .card h2 {
-      margin: 0 0 12px 0;
-      font-size: 1rem;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .circle-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
-    svg#rhythmCircle {
-      width: 100%;
-      max-width: 320px;
-      height: auto;
-      overflow: visible;
-    }
-    .now-playing {
-      width: 100%;
-      text-align: center;
-      padding: 10px 12px;
-      background: var(--panel-2);
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 0.9rem;
-    }
-    .now-playing strong { color: var(--accent); }
-    .transport {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      width: 100%;
-      justify-content: center;
+      align-items: center;
     }
+
     button {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
+      background: #273549;
       color: var(--text);
-      padding: 8px 14px;
+      border: 1px solid var(--border);
+      padding: 7px 12px;
       border-radius: 8px;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 600;
+      cursor: pointer;
       transition: all 0.15s ease;
     }
-    button:hover { border-color: var(--accent); background: #31425b; }
+
+    button:hover {
+      background: #334155;
+      border-color: #475569;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
     button.primary {
       background: var(--accent);
-      color: #082f49;
+      color: #06281e;
       border-color: var(--accent);
     }
-    button.primary:hover { background: #7dd3fc; }
-    button.danger {
-      border-color: rgba(248, 113, 113, 0.4);
+
+    button.primary:hover {
+      background: #34d399;
+    }
+
+    button.playing {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    button.base-btn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--dum);
+      color: #fcd34d;
+    }
+
+    button.base-btn:hover {
+      background: rgba(245, 158, 11, 0.28);
+    }
+
+    button.danger-outline {
+      border-color: rgba(239, 68, 68, 0.5);
       color: #fca5a5;
     }
-    button.danger:hover {
-      background: rgba(248, 113, 113, 0.15);
-      border-color: var(--err);
+
+    button.danger-outline:hover {
+      background: rgba(239, 68, 68, 0.18);
     }
+
     button.small {
       padding: 4px 9px;
       font-size: 0.78rem;
     }
-    .tempo-row {
+
+    main {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 18px;
+      padding: 18px;
+      max-width: 1380px;
       width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font-size: 0.88rem;
-      color: var(--muted);
     }
-    .tempo-row input[type="range"] { flex: 1; accent-color: var(--accent); }
-    .tempo-val {
-      color: var(--text);
-      font-weight: 700;
-      min-width: 76px;
-      text-align: right;
-    }
-    .options-row {
+
+    /* Circle Visualizer */
+    .circle-wrap {
+      position: relative;
       width: 100%;
+      max-width: 320px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+    }
+
+    svg#rhythmCircle {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .transport-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .tempo-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      gap: 10px;
+    }
+
+    .tempo-box label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .tempo-box input[type="range"] {
+      flex: 1;
+      accent-color: var(--dum);
+    }
+
+    .tempo-val {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--dum);
+      min-width: 72px;
+      text-align: right;
+      font-size: 0.9rem;
+    }
+
+    .toggles {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       font-size: 0.84rem;
-      color: var(--muted);
-      padding-top: 6px;
-      border-top: 1px solid var(--border);
+      color: #cbd5e1;
     }
-    .options-row label {
+
+    .toggles label {
       display: flex;
       align-items: center;
       gap: 8px;
       cursor: pointer;
     }
-    .right-col {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .editor-banner {
+
+    /* Editor & Sequencer */
+    .editor-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 8px 12px;
-      border-radius: 8px;
-      margin-bottom: 12px;
-      font-size: 0.85rem;
     }
-    .editor-banner .target-label {
-      font-weight: 700;
-      color: var(--accent);
+
+    .active-badge {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid var(--tak);
+      color: #bae6fd;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
     }
-    .field-group {
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-bottom: 12px;
+      gap: 5px;
     }
-    .field-group label {
-      font-size: 0.82rem;
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
       color: var(--muted);
-      display: flex;
-      justify-content: space-between;
     }
-    input[type="text"] {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
+
+    .field input[type="text"] {
+      background: var(--bg);
       border: 1px solid var(--border);
-      background: #0f172a;
       color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.95rem;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
     }
-    input[type="text"]:focus {
+
+    .field input[type="text"]:focus {
       outline: none;
-      border-color: var(--accent);
+      border-color: var(--tak);
     }
+
     .status-line {
-      font-size: 0.82rem;
-      min-height: 1.2em;
-      color: var(--ok);
-    }
-    .status-line.error { color: var(--err); }
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
       font-size: 0.8rem;
       color: var(--muted);
-      margin-top: 6px;
-    }
-    .dot {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      margin-right: 5px;
-    }
-    .queue-box {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      min-height: 42px;
-      padding: 10px;
-      background: #0f172a;
-      border: 1px dashed var(--border);
-      border-radius: 8px;
-      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
+
+    .status-line .ok {
+      color: var(--accent);
+    }
+
+    .status-line .warn {
+      color: var(--dum);
+    }
+
+    /* Queue */
+    .queue-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      min-height: 52px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
     .queue-chip {
+      background: #273549;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
+      cursor: pointer;
     }
-    .queue-chip.active {
+
+    .queue-chip.active-step {
+      background: rgba(16, 185, 129, 0.22);
       border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.2);
-      color: #fff;
+      color: #6ee7b7;
     }
-    .queue-chip button {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 0 2px;
-      font-size: 0.9rem;
+
+    .queue-chip.base-chip {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--dum);
+      color: #fcd34d;
     }
-    .queue-chip button:hover { color: var(--err); }
-    .measures-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-      gap: 10px;
+
+    .queue-chip span.remove {
+      color: #fca5a5;
+      font-weight: 700;
+      padding-left: 2px;
     }
-    .measure-card {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+
+    /* Measure Grid */
+    .lines-container {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 10px;
+    }
+
+    .staff-row {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .staff-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .measure-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .measure-pair {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .measure-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
       transition: border-color 0.15s;
     }
-    .measure-card.editing {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent);
+
+    .measure-card.selected {
+      border-color: var(--tak);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
     }
-    .measure-card.playing {
-      border-color: var(--ok);
-      box-shadow: 0 0 0 1px var(--ok);
+
+    .measure-card.modified {
+      border-left: 3px solid var(--dum);
     }
+
     .measure-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 0.85rem;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .measure-title {
       font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-    .measure-top span.line-tag {
-      font-size: 0.72rem;
-      color: var(--muted);
-      font-weight: 500;
+
+    .edited-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--dum);
+      display: inline-block;
     }
-    .modified-pill {
-      font-size: 0.68rem;
-      background: rgba(251, 191, 36, 0.15);
-      color: var(--warn);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      padding: 1px 6px;
-      border-radius: 999px;
-      margin-left: 4px;
-    }
+
     .measure-meta {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.76rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
       color: var(--muted);
-      word-break: break-word;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .measure-actions {
-      display: flex;
-      gap: 6px;
-      margin-top: 2px;
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 100;
     }
-    .line-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Amad Nasim <span class="badge">Dowr-e Doyek • 8/8</span></h1>
+    <div class="title-group">
+      <h1>Amad Nasim — Dowr-e Doyek (8/8)</h1>
+      <p>Maqâm Râst • Form: Naqš • Interactive Rhythm Circle &amp; Measure Sequencer</p>
+    </div>
     <div class="header-actions">
-      <button id="installBtn" style="display:none;" class="primary small">Install App</button>
-      <button id="resetAllBtn" class="danger small" title="Restore all default measures">Reset All Edits</button>
+      <button id="exportBtn" title="Download all measures, tempo, and queue as JSON">Export JSON</button>
+      <button id="importBtn" title="Load measures, tempo, and queue from a JSON file">Import JSON</button>
+      <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+      <button id="installBtn" class="primary" hidden>Install App</button>
     </div>
   </header>
 
   <main>
-    <!-- Left Column: Circle & Transport -->
-    <section class="card circle-wrap">
-      <svg id="rhythmCircle" viewBox="-150 -150 300 300" aria-label="Rhythm Circle">
-        <circle cx="0" cy="0" r="115" fill="none" stroke="#334155" stroke-width="2" />
-        <g id="doyekMarkers"></g>
-        <g id="beatNodes"></g>
-        <line id="sweepHand" x1="0" y1="0" x2="0" y2="-115" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
-        <circle cx="0" cy="0" r="6" fill="#38bdf8" />
-        <text id="centerLabel" x="0" y="34" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="600">8/8</text>
-      </svg>
+    <!-- Left Column: Rhythm Circle & Transport -->
+    <section class="card">
+      <h2>
+        <span>Rhythm Circle</span>
+        <span id="nowPlayingLabel" style="color: var(--dum); font-size: 0.8rem;">Ready</span>
+      </h2>
 
-      <div class="now-playing" id="nowPlaying">
-        Ready: <strong id="npTitle">Custom / Active Pattern</strong>
+      <div class="circle-wrap">
+        <svg id="rhythmCircle" viewBox="-150 -150 300 300">
+          <!-- Outer ring -->
+          <circle cx="0" cy="0" r="115" fill="#0b1220" stroke="#334155" stroke-width="2" />
+          <circle cx="0" cy="0" r="78" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3" />
+          <!-- Reference 8-slot Doyek ticks rendered via JS -->
+          <g id="slotMarkers"></g>
+          <!-- Active rhythm nodes rendered via JS -->
+          <g id="beatNodes"></g>
+          <!-- Sweep hand -->
+          <line id="sweepHand" x1="0" y1="0" x2="0" y2="-112" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="0" cy="0" r="6" fill="#10b981" />
+          <!-- Center label -->
+          <text id="centerStrokeText" x="0" y="34" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="700" letter-spacing="1">DOYEK</text>
+        </svg>
       </div>
 
-      <div class="transport">
+      <div class="transport-bar">
         <button id="playBtn" class="primary">▶ Play</button>
+        <button id="playBaseOnlyBtn" class="base-btn">▶ Play Base Only</button>
         <button id="stopBtn">■ Stop</button>
-        <button id="playBaseOnlyBtn" title="Play only the Base Dowr-e Doyek signature">Play Base Only</button>
       </div>
 
-      <div class="tempo-row">
-        <span>Tempo (♪)</span>
-        <input id="tempoSlider" type="range" min="60" max="240" value="138" />
-        <span class="tempo-val" id="tempoVal">138 BPM</span>
+      <div class="tempo-box">
+        <label for="tempoSlider">Tempo (♪)</label>
+        <input type="range" id="tempoSlider" min="60" max="240" value="138" />
+        <span class="tempo-val" id="tempoDisplay">♪ = 138</span>
       </div>
 
-      <div class="options-row">
+      <div class="toggles">
         <label>
-          <input type="checkbox" id="baseIntroChk" checked />
-          Play Base Signature (<code>1/8 1/4 1/8 1/4 1/4</code>) at start of new play
+          <input type="checkbox" id="baseIntroToggle" checked />
+          Play Base Doyek signature at start of every new play
         </label>
         <label>
-          <input type="checkbox" id="loopChk" checked />
+          <input type="checkbox" id="loopToggle" checked />
           Loop playback continuously
         </label>
       </div>
+
+      <div style="font-size: 0.78rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px;">
+        <strong>Base Signature (8/8):</strong> Slots <strong>1</strong> (Dum), <strong>2</strong> (Tak), <strong>4</strong> (Tak), <strong>5</strong> (Dum), <strong>7</strong> (Tak) — <code style="color:#fcd34d;">1/8 1/4 1/8 1/4 1/4</code>.
+      </div>
     </section>
 
-    <!-- Right Column: Live Editor, Queue, and 12 Measures -->
-    <div class="right-col">
-      <section class="card">
-        <h2>
-          <span>Pattern &amp; Timing Editor</span>
-          <div style="display:flex; gap:6px;">
-            <button id="loadBaseBtn" class="small">Load Base</button>
-            <button id="newCustomBtn" class="small">New Custom</button>
-            <button id="resetTargetBtn" class="small danger" style="display:none;">Reset Measure</button>
+    <!-- Right Column: Live Editor, Queue & 12 Measures -->
+    <section class="card">
+      <div class="editor-header">
+        <h2>Pattern &amp; Timing Editor</h2>
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <span class="active-badge" id="editingTargetBadge">Editing: Base Signature</span>
+          <button id="loadBaseEditorBtn" class="small base-btn">Edit Base</button>
+          <button id="resetSingleBtn" class="small">Reset Item</button>
+          <button id="resetAllBtn" class="small danger-outline">Reset All</button>
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="timingInput">Timing Divisions (fractions &amp; dotted, e.g. 1/8, 1/16, 1/8.)</label>
+          <input type="text" id="timingInput" spellcheck="false" />
+        </div>
+        <div class="field">
+          <label for="patternInput">Stroke Pattern (dum, tak, ka, rest)</label>
+          <input type="text" id="patternInput" spellcheck="false" />
+        </div>
+      </div>
+
+      <div class="status-line">
+        <span id="parseStatus" class="ok">Total: 8/8 (1.00 measure) • Auto-saved</span>
+        <span>Supports: <code>1/4</code>, <code>1/8</code>, <code>1/16</code>, <code>1/8.</code>, <code>1/4.</code></span>
+      </div>
+
+      <!-- Sequence Queue -->
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+          <h2 style="margin: 0;">Playback Queue</h2>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button id="queueAllBtn" class="small">+ Queue All (M1–M12)</button>
+            <button id="clearQueueBtn" class="small danger-outline">Clear Queue</button>
           </div>
-        </h2>
-
-        <div class="editor-banner">
-          <span>Editing Target: <span class="target-label" id="editTargetLabel">Custom Pattern (Auto-saved)</span></span>
-          <span style="color:var(--muted); font-size:0.78rem;">Changes save automatically &amp; persist on Play</span>
         </div>
+        <div class="queue-box" id="queueContainer"></div>
+      </div>
 
-        <div class="field-group">
-          <label for="timingInput">
-            <span>Timing Divisions (e.g. <code>1/8 1/4 1/8 1/4 1/4</code> or dotted <code>1/8.</code>)</span>
-            <span id="measureSumLabel">Total: 8/8</span>
-          </label>
-          <input id="timingInput" type="text" value="1/8 1/4 1/8 1/4 1/4" spellcheck="false" />
-        </div>
-
-        <div class="field-group">
-          <label for="patternInput">
-            <span>Stroke Pattern (<code>dum</code>, <code>tak</code>, <code>ka</code>, <code>rest</code>)</span>
-          </label>
-          <input id="patternInput" type="text" value="dum tak tak dum tak" spellcheck="false" />
-        </div>
-
-        <div class="status-line" id="statusLine">Valid rhythm — ready to play.</div>
-
-        <div class="legend">
-          <span><i class="dot" style="background:var(--dum)"></i><strong>dum</strong> (bass)</span>
-          <span><i class="dot" style="background:var(--tak)"></i><strong>tak</strong> (high slap)</span>
-          <span><i class="dot" style="background:var(--ka)"></i><strong>ka</strong> (subdivision)</span>
-          <span><i class="dot" style="background:var(--rest)"></i><strong>rest</strong> (silent)</span>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>
-          <span>Playback Sequence Queue</span>
-          <div style="display:flex; gap:6px;">
-            <button id="queueAllBtn" class="small">Queue All (M1–M12)</button>
-            <button id="clearQueueBtn" class="small danger">Clear Queue</button>
-          </div>
-        </h2>
-        <div class="queue-box" id="queueBox">
-          <span style="color:var(--muted); font-size:0.84rem;">Queue is empty — pressing Play plays the current editor pattern above.</span>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>
-          <span>Dowr-e Doyek Measures (M1–M12 • 2 per Line)</span>
-        </h2>
-        <div class="line-bar">
-          <button class="small" data-line="1">+ Line 1 (M1–M2)</button>
-          <button class="small" data-line="2">+ Line 2 (M3–M4)</button>
-          <button class="small" data-line="3">+ Line 3 (M5–M6)</button>
-          <button class="small" data-line="4">+ Line 4 (M7–M8)</button>
-          <button class="small" data-line="5">+ Line 5 (M9–M10)</button>
-          <button class="small" data-line="6">+ Line 6 (M11–M12)</button>
-        </div>
-        <div class="measures-grid" id="measuresGrid"></div>
-      </section>
-    </div>
+      <!-- 6 Lines x 2 Measures = 12 Measures -->
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <h2>Score Measures (6 Lines • 2 Measures per Line)</h2>
+        <div class="lines-container" id="linesContainer"></div>
+      </div>
+    </section>
   </main>
 
+  <div class="toast" id="toast"></div>
+
   <script>
-    // --- Default Data ---
+    const STORAGE_KEY = "amadnasim_state_v3";
+
     const DEFAULT_BASE = {
       id: "BASE",
-      name: "Base Dowr-e Doyek",
+      name: "Base Doyek",
       timing: "1/8 1/4 1/8 1/4 1/4",
       pattern: "dum tak tak dum tak"
     };
 
     const DEFAULT_MEASURES = [
-      { id: "M1",  line: 1, label: "M1 (Line 1)",  timing: "1/8 1/8 1/8 1/16 1/16 1/16 1/16 1/4", pattern: "rest tak ka tak ka tak ka tak" },
-      { id: "M2",  line: 1, label: "M2 (Line 1)",  timing: "1/8 1/16 1/16 1/8 1/8 1/4 1/4",      pattern: "dum tak ka tak dum tak rest" },
-      { id: "M3",  line: 2, label: "M3 (Line 2)",  timing: "1/8 1/8 1/8 1/8 1/8 1/8 1/4",        pattern: "rest tak ka tak dum ka tak" },
-      { id: "M4",  line: 2, label: "M4 (Line 2)",  timing: "1/8 1/16 1/16 1/8 1/8 1/4 1/4",      pattern: "dum tak ka tak dum rest rest" },
-      { id: "M5",  line: 3, label: "M5 (Line 3)",  timing: "1/8 1/8 1/4 1/8 1/8 1/4",            pattern: "rest tak ka dum ka tak" },
-      { id: "M6",  line: 3, label: "M6 (Line 3)",  timing: "1/8 1/8 1/4 1/8 1/4 1/8",            pattern: "dum tak ka dum tak rest" },
-      { id: "M7",  line: 4, label: "M7 (Line 4)",  timing: "1/8 1/8 1/4 1/8 1/8 1/4",            pattern: "rest tak ka dum ka tak" },
-      { id: "M8",  line: 4, label: "M8 (Line 4)",  timing: "1/8 1/8 1/4 1/8 1/4 1/8",            pattern: "dum tak ka dum rest rest" },
-      { id: "M9",  line: 5, label: "M9 (Line 5)",  timing: "1/8 1/8 1/8 1/16 1/16 1/16 1/16 1/4", pattern: "rest tak ka tak ka tak ka tak" },
-      { id: "M10", line: 5, label: "M10 (Line 5)", timing: "1/8 1/16 1/16 1/8 1/8 1/4 1/4",      pattern: "dum tak ka tak dum rest rest" },
-      { id: "M11", line: 6, label: "M11 (Line 6)", timing: "1/8 1/8 1/8 1/8 1/8 1/8 1/4",        pattern: "rest tak ka tak dum ka tak" },
-      { id: "M12", line: 6, label: "M12 (Line 6)", timing: "1/8 1/16 1/16 1/8 1/8 1/4 1/4",      pattern: "dum tak ka tak dum rest rest" }
+      { id: "M1", line: 1, label: "M1 (â-mad na-si-)", timing: "1/8 1/8 1/8 1/16 1/16 1/16 1/16 1/4", pattern: "rest tak ka tak ka tak ka tak" },
+      { id: "M2", line: 1, label: "M2 (me sob-ho dâm)", timing: "1/8 1/16 1/16 1/8 1/8 1/4 1/4", pattern: "dum tak ka tak dum tak rest" },
+      { id: "M3", line: 2, label: "M3 (tar-sam ke â ko-)", timing: "1/8 1/8 1/8 1/8 1/8 1/8 1/4", pattern: "rest tak ka tak dum ka tak" },
+      { id: "M4", line: 2, label: "M4 (-zâ-raš ko-nad mâ)", timing: "1/8 1/16 1/16 1/8 1/8 1/4 1/4", pattern: "dum tak ka tak dum rest rest" },
+      { id: "M5", line: 3, label: "M5 (tah-ri ke zol-)", timing: "1/8 1/8 1/4 1/8 1/8 1/4", pattern: "rest tak ka dum ka tak" },
+      { id: "M6", line: 3, label: "M6 (fe 'an-ba-raš)", timing: "1/8 1/8 1/4 1/8 1/4 1/8", pattern: "dum tak ka dum tak rest" },
+      { id: "M7", line: 4, label: "M7 (tah-ri ke zol-)", timing: "1/8 1/8 1/4 1/8 1/8 1/4", pattern: "rest tak ka dum ka tak" },
+      { id: "M8", line: 4, label: "M8 (fe 'an-ba-raš)", timing: "1/8 1/8 1/4 1/8 1/4 1/8", pattern: "dum tak ka dum rest rest" },
+      { id: "M9", line: 5, label: "M9 (az xâ-bo-bi-)", timing: "1/8 1/8 1/8 1/16 1/16 1/16 1/16 1/4", pattern: "rest tak ka tak ka tak ka tak" },
+      { id: "M10", line: 5, label: "M10 (dâ-raš ko-nad a mân)", timing: "1/8 1/16 1/16 1/8 1/8 1/4 1/4", pattern: "dum tak ka tak dum rest rest" },
+      { id: "M11", line: 6, label: "M11 (az xâ-bo-bi-)", timing: "1/8 1/8 1/8 1/8 1/8 1/8 1/4", pattern: "rest tak ka tak dum ka tak" },
+      { id: "M12", line: 6, label: "M12 (dâ-raš ko-nad)", timing: "1/8 1/16 1/16 1/8 1/8 1/4 1/4", pattern: "dum tak ka tak dum rest rest" }
     ];
 
-    const STORAGE_KEYS = {
-      MEASURES: "amadnasim_measures_v7",
-      BASE: "amadnasim_base_v7",
-      CUSTOM: "amadnasim_custom_v7",
-      QUEUE: "amadnasim_queue_v7",
-      TARGET: "amadnasim_target_v7",
-      TEMPO: "amadnasim_tempo_v7"
-    };
+    function cloneDefaults() {
+      return {
+        tempo: 138,
+        baseIntro: true,
+        loop: true,
+        activeId: "BASE",
+        base: { ...DEFAULT_BASE },
+        measures: DEFAULT_MEASURES.map(m => ({ ...m })),
+        queue: []
+      };
+    }
 
-    // --- State ---
-    let baseSig = loadJSON(STORAGE_KEYS.BASE, { ...DEFAULT_BASE });
-    let measures = loadJSON(STORAGE_KEYS.MEASURES, DEFAULT_MEASURES.map(m => ({ ...m })));
-    let customPattern = loadJSON(STORAGE_KEYS.CUSTOM, {
-      timing: DEFAULT_BASE.timing,
-      pattern: DEFAULT_BASE.pattern
-    });
-    let queue = loadJSON(STORAGE_KEYS.QUEUE, []);
-    let editTarget = localStorage.getItem(STORAGE_KEYS.TARGET) || "CUSTOM";
-    let tempoEighth = Number(localStorage.getItem(STORAGE_KEYS.TEMPO)) || 138;
+    let state = loadState();
 
-    let isPlaying = false;
-    let audioCtx = null;
-    let animFrameId = null;
-    let activePlaylist = [];
-    let playlistIndex = 0;
-    let measureStartTime = 0;
-    let nextNoteIndex = 0;
-    let baseOnlyMode = false;
-
-    function loadJSON(key, fallback) {
+    function loadState() {
       try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch {
-        return fallback;
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefaults();
+        const parsed = JSON.parse(raw);
+        const def = cloneDefaults();
+        return {
+          tempo: Number(parsed.tempo) || def.tempo,
+          baseIntro: typeof parsed.baseIntro === "boolean" ? parsed.baseIntro : true,
+          loop: typeof parsed.loop === "boolean" ? parsed.loop : true,
+          activeId: parsed.activeId || "BASE",
+          base: parsed.base && parsed.base.timing ? { ...def.base, ...parsed.base } : def.base,
+          measures: Array.isArray(parsed.measures) && parsed.measures.length === 12
+            ? def.measures.map((dm, idx) => ({ ...dm, ...parsed.measures[idx] }))
+            : def.measures,
+          queue: Array.isArray(parsed.queue)
+            ? parsed.queue.filter(id => id === "BASE" || def.measures.some(m => m.id === id))
+            : []
+        };
+      } catch (e) {
+        return cloneDefaults();
       }
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEYS.MEASURES, JSON.stringify(measures));
-      localStorage.setItem(STORAGE_KEYS.BASE, JSON.stringify(baseSig));
-      localStorage.setItem(STORAGE_KEYS.CUSTOM, JSON.stringify(customPattern));
-      localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(queue));
-      localStorage.setItem(STORAGE_KEYS.TARGET, editTarget);
-      localStorage.setItem(STORAGE_KEYS.TEMPO, String(tempoEighth));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Could not save to localStorage:", e);
+      }
     }
 
-    // --- DOM Elements ---
-    const timingInput = document.getElementById("timingInput");
-    const patternInput = document.getElementById("patternInput");
-    const statusLine = document.getElementById("statusLine");
-    const measureSumLabel = document.getElementById("measureSumLabel");
-    const editTargetLabel = document.getElementById("editTargetLabel");
-    const resetTargetBtn = document.getElementById("resetTargetBtn");
-    const beatNodesGroup = document.getElementById("beatNodes");
-    const doyekMarkersGroup = document.getElementById("doyekMarkers");
-    const sweepHand = document.getElementById("sweepHand");
-    const centerLabel = document.getElementById("centerLabel");
-    const npTitle = document.getElementById("npTitle");
-    const queueBox = document.getElementById("queueBox");
-    const measuresGrid = document.getElementById("measuresGrid");
-    const tempoSlider = document.getElementById("tempoSlider");
-    const tempoVal = document.getElementById("tempoVal");
-    const baseIntroChk = document.getElementById("baseIntroChk");
-    const loopChk = document.getElementById("loopChk");
-
-    // --- Fraction & Pattern Parser ---
-    function parseTokenDuration(tok) {
-      let clean = tok.trim();
-      if (!clean) return null;
-      let dotted = false;
-      if (clean.endsWith(".")) {
-        dotted = true;
-        clean = clean.slice(0, -1);
-      }
-      let val = 0;
-      if (clean.includes("/")) {
-        const parts = clean.split("/");
-        if (parts.length !== 2) return null;
-        const num = Number(parts[0]);
-        const den = Number(parts[1]);
-        if (!Number.isFinite(num) || !Number.isFinite(den) || den <= 0 || num <= 0) return null;
-        val = num / den; // in whole notes (1/8 = 0.125)
-      } else {
-        const num = Number(clean);
-        if (!Number.isFinite(num) || num <= 0) return null;
-        val = num;
-      }
-      if (dotted) val *= 1.5;
-      return val;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-    function parseRhythm(timingStr, patternStr) {
-      const tTokens = timingStr.split(/[\s,]+/).filter(Boolean);
-      const pTokens = patternStr.split(/[\s,]+/).filter(Boolean).map(s => s.toLowerCase());
+    function getItemById(id) {
+      if (id === "BASE") return state.base;
+      return state.measures.find(m => m.id === id) || state.base;
+    }
 
-      if (tTokens.length === 0) {
-        return { error: "Enter at least one timing division (e.g. 1/8 1/4)." };
-      }
+    function isMeasureModified(m) {
+      const def = DEFAULT_MEASURES.find(d => d.id === m.id);
+      if (!def) return false;
+      return m.timing.trim() !== def.timing || m.pattern.trim() !== def.pattern;
+    }
 
-      const durations = [];
-      let totalWhole = 0;
-      for (const tok of tTokens) {
-        const d = parseTokenDuration(tok);
-        if (d === null) {
-          return { error: `Invalid timing token: "${tok}"` };
-        }
-        durations.push(d);
-        totalWhole += d;
-      }
+    function isBaseModified() {
+      return state.base.timing.trim() !== DEFAULT_BASE.timing || state.base.pattern.trim() !== DEFAULT_BASE.pattern;
+    }
 
-      const strokes = pTokens.length > 0 ? pTokens : ["dum"];
+    // Parse timing fractions & dotted values
+    function parseDivisions(timingStr, patternStr) {
+      const tokens = timingStr.trim().split(/[\s,]+/).filter(Boolean);
+      const strokes = patternStr.trim().split(/[\s,]+/).filter(Boolean);
+      if (tokens.length === 0) return { events: [], totalWhole: 0, error: "Enter at least one fraction (e.g. 1/8)." };
+
       const events = [];
-      let offsetWhole = 0;
-      for (let i = 0; i < durations.length; i++) {
-        const rawStroke = strokes[i % strokes.length];
-        let stroke = "rest";
-        if (rawStroke === "dum" || rawStroke === "d") stroke = "dum";
-        else if (rawStroke === "tak" || rawStroke === "t") stroke = "tak";
-        else if (rawStroke === "ka" || rawStroke === "k") stroke = "ka";
-        else if (rawStroke === "rest" || rawStroke === "-" || rawStroke === "r") stroke = "rest";
-        else {
-          return { error: `Unknown stroke "${rawStroke}". Use dum, tak, ka, or rest.` };
+      let totalWhole = 0;
+
+      for (let i = 0; i < tokens.length; i++) {
+        let tok = tokens[i];
+        let dotted = false;
+        if (tok.endsWith(".")) {
+          dotted = true;
+          tok = tok.slice(0, -1);
         }
+        const parts = tok.split("/");
+        if (parts.length !== 2) {
+          return { events: [], totalWhole: 0, error: `Invalid fraction "${tokens[i]}"` };
+        }
+        const num = parseFloat(parts[0]);
+        const den = parseFloat(parts[1]);
+        if (!Number.isFinite(num) || !Number.isFinite(den) || den <= 0 || num <= 0) {
+          return { events: [], totalWhole: 0, error: `Invalid numbers in "${tokens[i]}"` };
+        }
+        let val = num / den;
+        if (dotted) val *= 1.5;
+
+        const rawStroke = strokes.length > 0 ? strokes[i % strokes.length].toLowerCase() : "tak";
+        const stroke = ["dum", "tak", "ka", "rest", "-"].includes(rawStroke)
+          ? (rawStroke === "-" ? "rest" : rawStroke)
+          : "tak";
+
         events.push({
-          index: i,
-          durationWhole: durations[i],
-          offsetWhole,
+          startWhole: totalWhole,
+          durationWhole: val,
+          label: tokens[i],
           stroke
         });
-        offsetWhole += durations[i];
+        totalWhole += val;
       }
 
-      const totalEighths = Math.round(totalWhole * 8 * 1000) / 1000;
-      return { events, totalWhole, totalEighths };
+      return { events, totalWhole, error: null };
     }
 
-    // --- Draw Reference Doyek Ticks (Slots 1, 2, 4, 5, 7 of 8/8) ---
-    function drawDoyekReferenceTicks() {
-      doyekMarkersGroup.innerHTML = "";
-      const refSlots = [
-        { slot: 0, label: "D1" },
-        { slot: 1, label: "T2" },
-        { slot: 3, label: "T4" },
-        { slot: 4, label: "D5" },
-        { slot: 6, label: "T7" }
-      ];
-      refSlots.forEach(item => {
-        const angle = (item.slot / 8) * Math.PI * 2 - Math.PI / 2;
-        const x1 = Math.cos(angle) * 106;
-        const y1 = Math.sin(angle) * 106;
-        const x2 = Math.cos(angle) * 124;
-        const y2 = Math.sin(angle) * 124;
-        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        line.setAttribute("x1", x1);
-        line.setAttribute("y1", y1);
-        line.setAttribute("x2", x2);
-        line.setAttribute("y2", y2);
-        line.setAttribute("stroke", "#475569");
-        line.setAttribute("stroke-width", "2");
-        doyekMarkersGroup.appendChild(line);
-      });
-    }
-
-    function renderCircle(parsed, activeEventIdx = -1) {
-      beatNodesGroup.innerHTML = "";
-      if (!parsed || parsed.error) return;
-      centerLabel.textContent = `${parsed.totalEighths}/8`;
-
-      const strokeColors = {
-        dum: "#f97316",
-        tak: "#22d3ee",
-        ka: "#a78bfa",
-        rest: "#475569"
-      };
-
-      parsed.events.forEach((ev, idx) => {
-        const frac = ev.offsetWhole / parsed.totalWhole;
-        const angle = frac * Math.PI * 2 - Math.PI / 2;
-        const r = 115;
-        const x = Math.cos(angle) * r;
-        const y = Math.sin(angle) * r;
-
-        const isActive = idx === activeEventIdx;
-        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        circle.setAttribute("cx", x);
-        circle.setAttribute("cy", y);
-        circle.setAttribute("r", isActive ? "12" : (ev.stroke === "rest" ? "6" : "9"));
-        circle.setAttribute("fill", strokeColors[ev.stroke]);
-        circle.setAttribute("stroke", isActive ? "#ffffff" : "#0f172a");
-        circle.setAttribute("stroke-width", isActive ? "3" : "2");
-        beatNodesGroup.appendChild(circle);
-
-        const lx = Math.cos(angle) * 136;
-        const ly = Math.sin(angle) * 136 + 4;
-        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        text.setAttribute("x", lx);
-        text.setAttribute("y", ly);
-        text.setAttribute("text-anchor", "middle");
-        text.setAttribute("fill", isActive ? "#ffffff" : "#cbd5e1");
-        text.setAttribute("font-size", "10");
-        text.setAttribute("font-weight", isActive ? "700" : "500");
-        text.textContent = ev.stroke === "rest" ? "·" : ev.stroke.toUpperCase();
-        beatNodesGroup.appendChild(text);
-      });
-    }
-
-    // --- Web Audio Percussion Synthesizer ---
+    // Web Audio API Percussion Synthesizer
+    let audioCtx = null;
     function ensureAudio() {
       if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
       }
       if (audioCtx.state === "suspended") {
         audioCtx.resume();
@@ -710,445 +742,673 @@
 
     function playStrokeSound(stroke, time) {
       if (!audioCtx || stroke === "rest") return;
-      const t = Math.max(time, audioCtx.currentTime);
+      const now = time || audioCtx.currentTime;
 
       if (stroke === "dum") {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(145, t);
-        osc.frequency.exponentialRampToValueAtTime(52, t + 0.18);
-        gain.gain.setValueAtTime(0.95, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
-        osc.connect(gain).connect(audioCtx.destination);
-        osc.start(t);
-        osc.stop(t + 0.34);
-      } else if (stroke === "tak" || stroke === "ka") {
-        const isKa = stroke === "ka";
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.22);
+        gain.gain.setValueAtTime(0.85, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } else if (stroke === "tak") {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(isKa ? 520 : 410, t);
-        osc.frequency.exponentialRampToValueAtTime(isKa ? 240 : 185, t + 0.08);
-        gain.gain.setValueAtTime(isKa ? 0.38 : 0.65, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
-        osc.connect(gain).connect(audioCtx.destination);
-        osc.start(t);
-        osc.stop(t + 0.12);
+        osc.frequency.setValueAtTime(540, now);
+        osc.frequency.exponentialRampToValueAtTime(210, now + 0.08);
+        gain.gain.setValueAtTime(0.55, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
 
-        // Crisp slap noise transient
+        // Crisp rim noise burst
         const bufferSize = Math.floor(audioCtx.sampleRate * 0.06);
         const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
         const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
-        }
+        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
         const noise = audioCtx.createBufferSource();
         noise.buffer = buffer;
         const filter = audioCtx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.value = isKa ? 2600 : 2100;
+        filter.type = "highpass";
+        filter.frequency.value = 1800;
         const nGain = audioCtx.createGain();
-        nGain.gain.setValueAtTime(isKa ? 0.3 : 0.55, t);
-        nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
-        noise.connect(filter).connect(nGain).connect(audioCtx.destination);
-        noise.start(t);
+        nGain.gain.setValueAtTime(0.45, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(audioCtx.destination);
+        noise.start(now);
+      } else if (stroke === "ka") {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(760, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.05);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.075);
       }
     }
 
-    // --- Editor & Persistence Sync ---
-    function isMeasureModified(m) {
-      const def = DEFAULT_MEASURES.find(d => d.id === m.id);
-      return def && (def.timing !== m.timing || def.pattern !== m.pattern);
+    // Circle SVG Rendering
+    const STROKE_COLORS = {
+      dum: "#f59e0b",
+      tak: "#38bdf8",
+      ka: "#a78bfa",
+      rest: "#475569"
+    };
+
+    function drawStaticSlotMarkers() {
+      const g = document.getElementById("slotMarkers");
+      g.innerHTML = "";
+      const doyekSlots = new Set([0, 1, 3, 4, 6]); // Slots 1, 2, 4, 5, 7 (0-indexed)
+      for (let i = 0; i < 8; i++) {
+        const angle = (i / 8) * Math.PI * 2 - Math.PI / 2;
+        const r1 = 106;
+        const r2 = doyekSlots.has(i) ? 123 : 118;
+        const x1 = Math.cos(angle) * r1;
+        const y1 = Math.sin(angle) * r1;
+        const x2 = Math.cos(angle) * r2;
+        const y2 = Math.sin(angle) * r2;
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", x1);
+        line.setAttribute("y1", y1);
+        line.setAttribute("x2", x2);
+        line.setAttribute("y2", y2);
+        line.setAttribute("stroke", doyekSlots.has(i) ? "#f59e0b" : "#475569");
+        line.setAttribute("stroke-width", doyekSlots.has(i) ? "2.5" : "1.5");
+        g.appendChild(line);
+
+        const lx = Math.cos(angle) * 134;
+        const ly = Math.sin(angle) * 134 + 4;
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("x", lx);
+        txt.setAttribute("y", ly);
+        txt.setAttribute("text-anchor", "middle");
+        txt.setAttribute("font-size", "10");
+        txt.setAttribute("font-weight", doyekSlots.has(i) ? "700" : "400");
+        txt.setAttribute("fill", doyekSlots.has(i) ? "#fcd34d" : "#64748b");
+        txt.textContent = String(i + 1);
+        g.appendChild(txt);
+      }
     }
 
-    function isBaseModified() {
-      return DEFAULT_BASE.timing !== baseSig.timing || DEFAULT_BASE.pattern !== baseSig.pattern;
-    }
+    function renderCircleNodes(parsed, activeEventIdx = -1) {
+      const g = document.getElementById("beatNodes");
+      g.innerHTML = "";
+      if (!parsed || parsed.events.length === 0 || parsed.totalWhole <= 0) return;
 
-    function selectEditTarget(targetId) {
-      editTarget = targetId;
-      if (targetId === "BASE") {
-        timingInput.value = baseSig.timing;
-        patternInput.value = baseSig.pattern;
-        editTargetLabel.textContent = "Base Dowr-e Doyek Signature";
-        resetTargetBtn.style.display = isBaseModified() ? "inline-block" : "none";
-      } else if (targetId === "CUSTOM") {
-        timingInput.value = customPattern.timing;
-        patternInput.value = customPattern.pattern;
-        editTargetLabel.textContent = "Custom Pattern (Auto-saved)";
-        resetTargetBtn.style.display = "none";
-      } else {
-        const m = measures.find(x => x.id === targetId);
-        if (m) {
-          timingInput.value = m.timing;
-          patternInput.value = m.pattern;
-          editTargetLabel.textContent = `${m.label}${isMeasureModified(m) ? " (Modified)" : ""}`;
-          resetTargetBtn.style.display = isMeasureModified(m) ? "inline-block" : "none";
+      parsed.events.forEach((ev, idx) => {
+        const frac = ev.startWhole / parsed.totalWhole;
+        const angle = frac * Math.PI * 2 - Math.PI / 2;
+        const r = 95;
+        const cx = Math.cos(angle) * r;
+        const cy = Math.sin(angle) * r;
+        const isCurrent = idx === activeEventIdx;
+        const radius = ev.stroke === "dum" ? 13 : ev.stroke === "tak" ? 11 : ev.stroke === "ka" ? 9 : 7;
+
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", cx);
+        circle.setAttribute("cy", cy);
+        circle.setAttribute("r", isCurrent ? radius + 4 : radius);
+        circle.setAttribute("fill", ev.stroke === "rest" ? "#1e293b" : STROKE_COLORS[ev.stroke]);
+        circle.setAttribute("stroke", isCurrent ? "#ffffff" : STROKE_COLORS[ev.stroke]);
+        circle.setAttribute("stroke-width", isCurrent ? "3" : "1.5");
+        g.appendChild(circle);
+
+        if (ev.stroke !== "rest") {
+          const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          label.setAttribute("x", cx);
+          label.setAttribute("y", cy + 3.5);
+          label.setAttribute("text-anchor", "middle");
+          label.setAttribute("font-size", "8.5");
+          label.setAttribute("font-weight", "800");
+          label.setAttribute("fill", "#0f172a");
+          label.textContent = ev.stroke.toUpperCase();
+          g.appendChild(label);
         }
-      }
-      saveState();
-      handleEditorChange(false);
-      renderMeasuresGrid();
-    }
-
-    function handleEditorChange(persistEdit = true) {
-      const tVal = timingInput.value;
-      const pVal = patternInput.value;
-      const parsed = parseRhythm(tVal, pVal);
-
-      if (parsed.error) {
-        statusLine.textContent = parsed.error;
-        statusLine.classList.add("error");
-        measureSumLabel.textContent = "Total: —";
-        return;
-      }
-
-      statusLine.textContent = `Valid rhythm (${parsed.events.length} events, ${parsed.totalEighths}/8) — saved automatically.`;
-      statusLine.classList.remove("error");
-      measureSumLabel.textContent = `Total: ${parsed.totalEighths}/8`;
-
-      if (persistEdit) {
-        if (editTarget === "BASE") {
-          baseSig.timing = tVal;
-          baseSig.pattern = pVal;
-          resetTargetBtn.style.display = isBaseModified() ? "inline-block" : "none";
-        } else if (editTarget === "CUSTOM") {
-          customPattern.timing = tVal;
-          customPattern.pattern = pVal;
-        } else {
-          const m = measures.find(x => x.id === editTarget);
-          if (m) {
-            m.timing = tVal;
-            m.pattern = pVal;
-            editTargetLabel.textContent = `${m.label}${isMeasureModified(m) ? " (Modified)" : ""}`;
-            resetTargetBtn.style.display = isMeasureModified(m) ? "inline-block" : "none";
-          }
-        }
-        saveState();
-        renderMeasuresGrid();
-        renderQueue();
-      }
-
-      if (!isPlaying) {
-        renderCircle(parsed, -1);
-        npTitle.textContent = editTarget === "CUSTOM"
-          ? "Custom Editor Pattern"
-          : (editTarget === "BASE" ? baseSig.name : editTarget);
-      }
-    }
-
-    timingInput.addEventListener("input", () => handleEditorChange(true));
-    patternInput.addEventListener("input", () => handleEditorChange(true));
-
-    document.getElementById("loadBaseBtn").addEventListener("click", () => {
-      selectEditTarget("BASE");
-    });
-
-    document.getElementById("newCustomBtn").addEventListener("click", () => {
-      customPattern = {
-        timing: timingInput.value,
-        pattern: patternInput.value
-      };
-      selectEditTarget("CUSTOM");
-    });
-
-    resetTargetBtn.addEventListener("click", () => {
-      if (editTarget === "BASE") {
-        baseSig = { ...DEFAULT_BASE };
-        selectEditTarget("BASE");
-      } else {
-        const def = DEFAULT_MEASURES.find(d => d.id === editTarget);
-        const idx = measures.findIndex(m => m.id === editTarget);
-        if (def && idx !== -1) {
-          measures[idx] = { ...def };
-          selectEditTarget(editTarget);
-        }
-      }
-    });
-
-    document.getElementById("resetAllBtn").addEventListener("click", () => {
-      measures = DEFAULT_MEASURES.map(m => ({ ...m }));
-      baseSig = { ...DEFAULT_BASE };
-      saveState();
-      selectEditTarget(editTarget);
-    });
-
-    // --- Queue & Measures UI ---
-    function renderQueue() {
-      queueBox.innerHTML = "";
-      if (queue.length === 0) {
-        const hint = document.createElement("span");
-        hint.style.color = "var(--muted)";
-        hint.style.fontSize = "0.84rem";
-        hint.textContent = "Queue is empty — pressing Play plays the current pattern in the editor above.";
-        queueBox.appendChild(hint);
-        return;
-      }
-
-      queue.forEach((mId, qIdx) => {
-        const m = measures.find(x => x.id === mId);
-        const chip = document.createElement("div");
-        chip.className = "queue-chip";
-        chip.dataset.qidx = qIdx;
-        const modMark = m && isMeasureModified(m) ? "*" : "";
-        chip.innerHTML = `<span>${mId}${modMark}</span><button title="Remove from queue">×</button>`;
-        chip.querySelector("span").style.cursor = "pointer";
-        chip.querySelector("span").addEventListener("click", () => selectEditTarget(mId));
-        chip.querySelector("button").addEventListener("click", () => {
-          queue.splice(qIdx, 1);
-          saveState();
-          renderQueue();
-        });
-        queueBox.appendChild(chip);
       });
     }
 
-    function renderMeasuresGrid() {
-      measuresGrid.innerHTML = "";
-      measures.forEach(m => {
-        const card = document.createElement("div");
-        card.className = "measure-card" + (editTarget === m.id ? " editing" : "");
-        card.id = `card-${m.id}`;
-        const modHtml = isMeasureModified(m) ? `<span class="modified-pill">Edited</span>` : "";
-        card.innerHTML = `
-          <div class="measure-top">
-            <span>${m.id}${modHtml}</span>
-            <span class="line-tag">Line ${m.line}</span>
-          </div>
-          <div class="measure-meta">${m.timing}<br/><strong>${m.pattern}</strong></div>
-          <div class="measure-actions">
-            <button class="small edit-btn">Edit / Load</button>
-            <button class="small queue-btn">+ Queue</button>
-          </div>
-        `;
-        card.querySelector(".edit-btn").addEventListener("click", () => selectEditTarget(m.id));
-        card.querySelector(".queue-btn").addEventListener("click", () => {
-          queue.push(m.id);
-          saveState();
-          renderQueue();
-        });
-        measuresGrid.appendChild(card);
-      });
-    }
+    // Playback Engine
+    let isPlaying = false;
+    let rafId = null;
+    let playbackPlaylist = [];
+    let currentStepIndex = 0;
+    let stepStartTime = 0;
+    let lastTriggeredEventIdx = -1;
 
-    document.querySelectorAll("[data-line]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const lineNum = Number(btn.dataset.line);
-        measures.filter(m => m.line === lineNum).forEach(m => queue.push(m.id));
-        saveState();
-        renderQueue();
-      });
-    });
-
-    document.getElementById("queueAllBtn").addEventListener("click", () => {
-      measures.forEach(m => queue.push(m.id));
-      saveState();
-      renderQueue();
-    });
-
-    document.getElementById("clearQueueBtn").addEventListener("click", () => {
-      queue = [];
-      saveState();
-      renderQueue();
-      if (isPlaying) stopPlayback();
-    });
-
-    // --- Playback Engine ---
-    function buildPlaybackPlaylist(forceBaseOnly = false) {
+    function buildPlaylist(forceBaseOnly = false) {
       const list = [];
-
       if (forceBaseOnly) {
-        const parsedBase = parseRhythm(baseSig.timing, baseSig.pattern);
-        if (!parsedBase.error) {
-          list.push({ id: "BASE", title: baseSig.name, parsed: parsedBase, isIntro: false });
-        }
+        list.push({ id: "BASE", label: "Base Doyek", isIntro: false });
         return list;
       }
 
-      if (baseIntroChk.checked) {
-        const parsedBase = parseRhythm(baseSig.timing, baseSig.pattern);
-        if (!parsedBase.error) {
-          list.push({ id: "BASE_INTRO", title: `${baseSig.name} (Intro)`, parsed: parsedBase, isIntro: true });
-        }
+      if (state.baseIntro) {
+        list.push({ id: "BASE", label: "Base Intro", isIntro: true });
       }
 
-      if (queue.length > 0) {
-        queue.forEach((mId, qIdx) => {
-          const m = measures.find(x => x.id === mId);
-          if (m) {
-            const parsed = parseRhythm(m.timing, m.pattern);
-            if (!parsed.error) {
-              list.push({ id: m.id, title: m.label, parsed, isIntro: false, qIdx });
-            }
-          }
+      if (state.queue.length > 0) {
+        state.queue.forEach(id => {
+          const item = getItemById(id);
+          list.push({ id: item.id, label: item.id === "BASE" ? "Base Doyek" : item.id, isIntro: false });
         });
       } else {
-        // Queue is empty: play whatever is currently in the editor!
-        const parsedEditor = parseRhythm(timingInput.value, patternInput.value);
-        if (!parsedEditor.error) {
-          const title = editTarget === "CUSTOM"
-            ? "Custom Pattern"
-            : (editTarget === "BASE" ? baseSig.name : editTarget);
-          // Avoid duplicate back-to-back identical base if intro is already queued and editor is unchanged base
-          const isSameAsBase =
-            timingInput.value.trim() === baseSig.timing.trim() &&
-            patternInput.value.trim().toLowerCase() === baseSig.pattern.trim().toLowerCase();
-          if (list.length === 0 || !isSameAsBase) {
-            list.push({ id: editTarget, title, parsed: parsedEditor, isIntro: false });
-          } else if (list.length === 1 && isSameAsBase) {
-            list[0].isIntro = false;
-            list[0].title = baseSig.name;
-          }
+        const active = getItemById(state.activeId);
+        if (!(state.baseIntro && active.id === "BASE")) {
+          list.push({ id: active.id, label: active.id === "BASE" ? "Base Doyek" : active.id, isIntro: false });
         }
       }
-
       return list;
     }
 
     function startPlayback(forceBaseOnly = false) {
-      stopPlayback();
-      const list = buildPlaybackPlaylist(forceBaseOnly);
-      if (list.length === 0) {
-        statusLine.textContent = "Cannot play: fix the rhythm syntax error first.";
-        statusLine.classList.add("error");
-        return;
-      }
-
+      stopPlayback(false);
       ensureAudio();
-      activePlaylist = list;
-      playlistIndex = 0;
-      nextNoteIndex = 0;
-      measureStartTime = audioCtx.currentTime + 0.05;
-      isPlaying = true;
-      baseOnlyMode = forceBaseOnly;
 
-      document.getElementById("playBtn").textContent = "▶ Playing...";
+      playbackPlaylist = buildPlaylist(forceBaseOnly);
+      if (playbackPlaylist.length === 0) return;
+
+      isPlaying = true;
+      currentStepIndex = 0;
+      stepStartTime = audioCtx.currentTime + 0.04;
+      lastTriggeredEventIdx = -1;
+
+      document.getElementById("playBtn").classList.add("playing");
+      document.getElementById("playBtn").textContent = "❚❚ Playing";
+
       tickPlayback();
     }
 
-    function stopPlayback() {
+    function stopPlayback(resetVisuals = true) {
       isPlaying = false;
-      if (animFrameId) {
-        cancelAnimationFrame(animFrameId);
-        animFrameId = null;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      lastTriggeredEventIdx = -1;
+
+      const playBtn = document.getElementById("playBtn");
+      playBtn.classList.remove("playing");
+      playBtn.textContent = "▶ Play";
+
+      if (resetVisuals) {
+        document.getElementById("nowPlayingLabel").textContent = "Ready";
+        document.getElementById("centerStrokeText").textContent = "DOYEK";
+        const hand = document.getElementById("sweepHand");
+        hand.setAttribute("x2", "0");
+        hand.setAttribute("y2", "-112");
+        const active = getItemById(state.activeId);
+        renderCircleNodes(parseDivisions(active.timing, active.pattern), -1);
+        renderQueue();
       }
-      sweepHand.setAttribute("transform", "rotate(0)");
-      document.getElementById("playBtn").textContent = "▶ Play";
-      document.querySelectorAll(".measure-card.playing").forEach(el => el.classList.remove("playing"));
-      document.querySelectorAll(".queue-chip.active").forEach(el => el.classList.remove("active"));
-      handleEditorChange(false);
     }
 
     function tickPlayback() {
       if (!isPlaying) return;
+      const now = audioCtx.currentTime;
+      const step = playbackPlaylist[currentStepIndex];
+      const item = getItemById(step.id);
+      const parsed = parseDivisions(item.timing, item.pattern);
 
-      const currentItem = activePlaylist[playlistIndex];
-      if (!currentItem) {
+      if (parsed.error || parsed.totalWhole <= 0) {
         stopPlayback();
         return;
       }
 
-      const secPerEighth = 60 / tempoEighth;
-      const measureDurationSec = currentItem.parsed.totalEighths * secPerEighth;
-      const now = audioCtx.currentTime;
-      const elapsed = now - measureStartTime;
+      // Tempo is eighth-notes per minute (♪ = BPM)
+      const eighthDurationSec = 60 / state.tempo;
+      const wholeDurationSec = eighthDurationSec * 8;
+      const stepDurationSec = parsed.totalWhole * wholeDurationSec;
 
-      // Schedule upcoming notes slightly ahead (100ms lookahead)
-      while (nextNoteIndex < currentItem.parsed.events.length) {
-        const ev = currentItem.parsed.events[nextNoteIndex];
-        const evEighths = ev.offsetWhole * 8;
-        const evTime = measureStartTime + evEighths * secPerEighth;
-        if (evTime <= now + 0.1) {
-          playStrokeSound(ev.stroke, evTime);
-          nextNoteIndex++;
-        } else {
-          break;
-        }
-      }
+      let elapsed = now - stepStartTime;
 
-      // Highlight current item in UI
-      npTitle.textContent = currentItem.title;
-      document.querySelectorAll(".measure-card.playing").forEach(el => el.classList.remove("playing"));
-      if (currentItem.id && document.getElementById(`card-${currentItem.id}`)) {
-        document.getElementById(`card-${currentItem.id}`).classList.add("playing");
-      }
-      document.querySelectorAll(".queue-chip").forEach((chip, idx) => {
-        chip.classList.toggle("active", idx === currentItem.qIdx);
-      });
+      if (elapsed >= stepDurationSec) {
+        stepStartTime += stepDurationSec;
+        elapsed = now - stepStartTime;
+        lastTriggeredEventIdx = -1;
+        currentStepIndex++;
 
-      // Find currently sounding event for visual node highlight
-      let activeEvIdx = -1;
-      for (let i = 0; i < currentItem.parsed.events.length; i++) {
-        const evStart = currentItem.parsed.events[i].offsetWhole * 8 * secPerEighth;
-        if (elapsed >= evStart) activeEvIdx = i;
-      }
-      renderCircle(currentItem.parsed, activeEvIdx);
-
-      // Update clockwise sweep hand
-      const progress = Math.max(0, Math.min(1, elapsed / measureDurationSec));
-      sweepHand.setAttribute("transform", `rotate(${progress * 360})`);
-
-      // Advance to next measure in playlist
-      if (elapsed >= measureDurationSec) {
-        measureStartTime += measureDurationSec;
-        nextNoteIndex = 0;
-        playlistIndex++;
-
-        if (playlistIndex >= activePlaylist.length) {
-          if (loopChk.checked) {
-            // Skip intro on subsequent loops if there are main items after it
-            const firstNonIntro = activePlaylist.findIndex(item => !item.isIntro);
-            playlistIndex = firstNonIntro !== -1 ? firstNonIntro : 0;
+        if (currentStepIndex >= playbackPlaylist.length) {
+          if (state.loop) {
+            // Skip intro on subsequent loops if there are main items
+            const firstNonIntro = playbackPlaylist.findIndex(s => !s.isIntro);
+            currentStepIndex = firstNonIntro >= 0 ? firstNonIntro : 0;
           } else {
             stopPlayback();
             return;
           }
         }
+        renderQueue();
       }
 
-      animFrameId = requestAnimationFrame(tickPlayback);
+      const activeStep = playbackPlaylist[currentStepIndex];
+      const activeItem = getItemById(activeStep.id);
+      const activeParsed = parseDivisions(activeItem.timing, activeItem.pattern);
+      const activeTotalSec = activeParsed.totalWhole * wholeDurationSec;
+      const progress = Math.max(0, Math.min(1, elapsed / activeTotalSec));
+
+      // Update sweep hand
+      const angle = progress * Math.PI * 2 - Math.PI / 2;
+      const hand = document.getElementById("sweepHand");
+      hand.setAttribute("x2", (Math.cos(angle) * 112).toFixed(2));
+      hand.setAttribute("y2", (Math.sin(angle) * 112).toFixed(2));
+
+      document.getElementById("nowPlayingLabel").textContent =
+        activeStep.isIntro ? "Base Intro" : `Playing: ${activeStep.label}`;
+
+      // Trigger events
+      let currentEventIdx = -1;
+      for (let i = 0; i < activeParsed.events.length; i++) {
+        const ev = activeParsed.events[i];
+        const evStartSec = ev.startWhole * wholeDurationSec;
+        const evEndSec = (ev.startWhole + ev.durationWhole) * wholeDurationSec;
+        if (elapsed >= evStartSec && elapsed < evEndSec) {
+          currentEventIdx = i;
+        }
+        if (i > lastTriggeredEventIdx && elapsed >= evStartSec - 0.008) {
+          lastTriggeredEventIdx = i;
+          playStrokeSound(ev.stroke, Math.max(now, stepStartTime + evStartSec));
+          document.getElementById("centerStrokeText").textContent =
+            ev.stroke === "rest" ? "REST" : ev.stroke.toUpperCase();
+        }
+      }
+
+      renderCircleNodes(activeParsed, currentEventIdx);
+      rafId = requestAnimationFrame(tickPlayback);
     }
 
-    document.getElementById("playBtn").addEventListener("click", () => startPlayback(false));
-    document.getElementById("playBaseOnlyBtn").addEventListener("click", () => startPlayback(true));
-    document.getElementById("stopBtn").addEventListener("click", stopPlayback);
+    // UI Synchronization
+    function syncEditorFromActive() {
+      const item = getItemById(state.activeId);
+      const badge = document.getElementById("editingTargetBadge");
+      badge.textContent = item.id === "BASE"
+        ? `Editing: Base Signature${isBaseModified() ? " (Modified)" : ""}`
+        : `Editing: ${item.label}${isMeasureModified(item) ? " (Modified)" : ""}`;
 
-    tempoSlider.value = tempoEighth;
-    tempoVal.textContent = `${tempoEighth} BPM`;
-    tempoSlider.addEventListener("input", () => {
-      tempoEighth = Number(tempoSlider.value);
-      tempoVal.textContent = `${tempoEighth} BPM`;
+      document.getElementById("timingInput").value = item.timing;
+      document.getElementById("patternInput").value = item.pattern;
+      updateParseStatus();
+      if (!isPlaying) {
+        renderCircleNodes(parseDivisions(item.timing, item.pattern), -1);
+      }
+      renderLines();
+    }
+
+    function updateParseStatus() {
+      const item = getItemById(state.activeId);
+      const parsed = parseDivisions(item.timing, item.pattern);
+      const statusEl = document.getElementById("parseStatus");
+      if (parsed.error) {
+        statusEl.className = "warn";
+        statusEl.textContent = `⚠ ${parsed.error}`;
+      } else {
+        const eighths = +(parsed.totalWhole * 8).toFixed(3);
+        statusEl.className = eighths === 8 ? "ok" : "warn";
+        statusEl.textContent = `Total: ${eighths}/8 (${parsed.events.length} events) • Auto-saved`;
+      }
+    }
+
+    function handleEditorInput() {
+      const item = getItemById(state.activeId);
+      item.timing = document.getElementById("timingInput").value;
+      item.pattern = document.getElementById("patternInput").value;
+      saveState();
+      updateParseStatus();
+      const parsed = parseDivisions(item.timing, item.pattern);
+      if (!parsed.error && !isPlaying) {
+        renderCircleNodes(parsed, -1);
+      }
+      renderLines();
+      syncEditorBadgeOnly();
+    }
+
+    function syncEditorBadgeOnly() {
+      const item = getItemById(state.activeId);
+      const badge = document.getElementById("editingTargetBadge");
+      badge.textContent = item.id === "BASE"
+        ? `Editing: Base Signature${isBaseModified() ? " (Modified)" : ""}`
+        : `Editing: ${item.label}${isMeasureModified(item) ? " (Modified)" : ""}`;
+    }
+
+    function renderQueue() {
+      const box = document.getElementById("queueContainer");
+      box.innerHTML = "";
+
+      if (state.queue.length === 0) {
+        const empty = document.createElement("span");
+        empty.style.fontSize = "0.8rem";
+        empty.style.color = "#94a3b8";
+        empty.textContent = state.baseIntro
+          ? "Queue empty — Press Play for Base Intro + active measure, or Play Base Only."
+          : "Queue empty — Press Play to play the active editor measure.";
+        box.appendChild(empty);
+        return;
+      }
+
+      const activeStep = isPlaying ? playbackPlaylist[currentStepIndex] : null;
+      const offset = state.baseIntro ? 1 : 0;
+
+      state.queue.forEach((id, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "queue-chip" + (id === "BASE" ? " base-chip" : "");
+        if (activeStep && !activeStep.isIntro && currentStepIndex - offset === idx) {
+          chip.classList.add("active-step");
+        }
+        chip.innerHTML = `<span>${idx + 1}. ${id}</span><span class="remove" title="Remove">×</span>`;
+        chip.addEventListener("click", (e) => {
+          if (e.target.classList.contains("remove")) {
+            state.queue.splice(idx, 1);
+            saveState();
+            renderQueue();
+          } else {
+            state.activeId = id;
+            saveState();
+            syncEditorFromActive();
+          }
+        });
+        box.appendChild(chip);
+      });
+    }
+
+    function renderLines() {
+      const container = document.getElementById("linesContainer");
+      container.innerHTML = "";
+
+      for (let lineNum = 1; lineNum <= 6; lineNum++) {
+        const lineMeasures = state.measures.filter(m => m.line === lineNum);
+        const row = document.createElement("div");
+        row.className = "staff-row";
+
+        const header = document.createElement("div");
+        header.className = "staff-header";
+        header.innerHTML = `<span>Line ${lineNum}</span>`;
+
+        const addLineBtn = document.createElement("button");
+        addLineBtn.className = "small";
+        addLineBtn.textContent = `+ Queue Line ${lineNum}`;
+        addLineBtn.addEventListener("click", () => {
+          lineMeasures.forEach(m => state.queue.push(m.id));
+          saveState();
+          renderQueue();
+        });
+        header.appendChild(addLineBtn);
+        row.appendChild(header);
+
+        const pair = document.createElement("div");
+        pair.className = "measure-pair";
+
+        lineMeasures.forEach(m => {
+          const modified = isMeasureModified(m);
+          const card = document.createElement("div");
+          card.className = "measure-card" +
+            (state.activeId === m.id ? " selected" : "") +
+            (modified ? " modified" : "");
+
+          const top = document.createElement("div");
+          top.className = "measure-top";
+
+          const title = document.createElement("div");
+          title.className = "measure-title";
+          title.innerHTML = `${modified ? '<span class="edited-dot" title="Modified"></span>' : ""}${m.label}`;
+
+          const btns = document.createElement("div");
+          btns.style.display = "flex";
+          btns.style.gap = "4px";
+
+          const editBtn = document.createElement("button");
+          editBtn.className = "small";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", () => {
+            state.activeId = m.id;
+            saveState();
+            syncEditorFromActive();
+          });
+
+          const addBtn = document.createElement("button");
+          addBtn.className = "small primary";
+          addBtn.textContent = "+ Queue";
+          addBtn.addEventListener("click", () => {
+            state.queue.push(m.id);
+            saveState();
+            renderQueue();
+          });
+
+          btns.appendChild(editBtn);
+          btns.appendChild(addBtn);
+          top.appendChild(title);
+          top.appendChild(btns);
+
+          const meta1 = document.createElement("div");
+          meta1.className = "measure-meta";
+          meta1.textContent = m.timing;
+
+          const meta2 = document.createElement("div");
+          meta2.className = "measure-meta";
+          meta2.style.color = "#cbd5e1";
+          meta2.textContent = m.pattern;
+
+          card.appendChild(top);
+          card.appendChild(meta1);
+          card.appendChild(meta2);
+          pair.appendChild(card);
+        });
+
+        row.appendChild(pair);
+        container.appendChild(row);
+      }
+    }
+
+    // Export & Import JSON
+    function exportJSON() {
+      const payload = {
+        app: "amadnasim",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        tempo: state.tempo,
+        baseIntro: state.baseIntro,
+        loop: state.loop,
+        base: state.base,
+        measures: state.measures,
+        queue: state.queue
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `amadnasim-patterns-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Exported measure set & queue to JSON.");
+    }
+
+    function importJSONFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data || !Array.isArray(data.measures) || data.measures.length !== 12) {
+            throw new Error("Invalid file format: expected 12 measures (M1–M12).");
+          }
+          stopPlayback();
+          const def = cloneDefaults();
+
+          state.tempo = Number(data.tempo) >= 60 && Number(data.tempo) <= 240 ? Number(data.tempo) : def.tempo;
+          state.baseIntro = typeof data.baseIntro === "boolean" ? data.baseIntro : def.baseIntro;
+          state.loop = typeof data.loop === "boolean" ? data.loop : def.loop;
+          state.base = data.base && typeof data.base.timing === "string" && typeof data.base.pattern === "string"
+            ? { ...def.base, timing: data.base.timing, pattern: data.base.pattern }
+            : def.base;
+
+          state.measures = def.measures.map((dm, idx) => {
+            const incoming = data.measures[idx] || {};
+            return {
+              ...dm,
+              timing: typeof incoming.timing === "string" ? incoming.timing : dm.timing,
+              pattern: typeof incoming.pattern === "string" ? incoming.pattern : dm.pattern
+            };
+          });
+
+          state.queue = Array.isArray(data.queue)
+            ? data.queue.filter(id => id === "BASE" || def.measures.some(m => m.id === id))
+            : [];
+
+          saveState();
+          applyControlsFromState();
+          syncEditorFromActive();
+          renderQueue();
+          showToast("Imported JSON patterns & queue successfully.");
+        } catch (err) {
+          showToast(`Import failed: ${err.message}`);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function applyControlsFromState() {
+      document.getElementById("tempoSlider").value = state.tempo;
+      document.getElementById("tempoDisplay").textContent = `♪ = ${state.tempo}`;
+      document.getElementById("baseIntroToggle").checked = state.baseIntro;
+      document.getElementById("loopToggle").checked = state.loop;
+    }
+
+    // Event Listeners
+    document.getElementById("playBtn").addEventListener("click", () => {
+      if (isPlaying) {
+        stopPlayback();
+      } else {
+        startPlayback(false);
+      }
+    });
+
+    document.getElementById("playBaseOnlyBtn").addEventListener("click", () => {
+      startPlayback(true);
+    });
+
+    document.getElementById("stopBtn").addEventListener("click", () => stopPlayback(true));
+
+    document.getElementById("tempoSlider").addEventListener("input", (e) => {
+      state.tempo = Number(e.target.value);
+      document.getElementById("tempoDisplay").textContent = `♪ = ${state.tempo}`;
       saveState();
     });
 
-    // --- PWA Install & Service Worker ---
-    let deferredPrompt = null;
-    const installBtn = document.getElementById("installBtn");
-    window.addEventListener("beforeinstallprompt", e => {
-      e.preventDefault();
-      deferredPrompt = e;
-      installBtn.style.display = "inline-block";
-    });
-    installBtn.addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      installBtn.style.display = "none";
+    document.getElementById("baseIntroToggle").addEventListener("change", (e) => {
+      state.baseIntro = e.target.checked;
+      saveState();
+      renderQueue();
     });
 
+    document.getElementById("loopToggle").addEventListener("change", (e) => {
+      state.loop = e.target.checked;
+      saveState();
+    });
+
+    document.getElementById("timingInput").addEventListener("input", handleEditorInput);
+    document.getElementById("patternInput").addEventListener("input", handleEditorInput);
+
+    document.getElementById("loadBaseEditorBtn").addEventListener("click", () => {
+      state.activeId = "BASE";
+      saveState();
+      syncEditorFromActive();
+    });
+
+    document.getElementById("resetSingleBtn").addEventListener("click", () => {
+      if (state.activeId === "BASE") {
+        state.base = { ...DEFAULT_BASE };
+      } else {
+        const idx = state.measures.findIndex(m => m.id === state.activeId);
+        if (idx >= 0) {
+          state.measures[idx] = { ...DEFAULT_MEASURES[idx] };
+        }
+      }
+      saveState();
+      syncEditorFromActive();
+      showToast(`Reset ${state.activeId} to default.`);
+    });
+
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      stopPlayback();
+      state = cloneDefaults();
+      saveState();
+      applyControlsFromState();
+      syncEditorFromActive();
+      renderQueue();
+      showToast("All measures and Base signature reset to defaults.");
+    });
+
+    document.getElementById("queueAllBtn").addEventListener("click", () => {
+      state.measures.forEach(m => state.queue.push(m.id));
+      saveState();
+      renderQueue();
+    });
+
+    document.getElementById("clearQueueBtn").addEventListener("click", () => {
+      stopPlayback();
+      state.queue = [];
+      state.activeId = "BASE";
+      saveState();
+      syncEditorFromActive();
+      renderQueue();
+      showToast("Queue cleared.");
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", exportJSON);
+
+    const importInput = document.getElementById("importFileInput");
+    document.getElementById("importBtn").addEventListener("click", () => {
+      importInput.value = "";
+      importInput.click();
+    });
+    importInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        importJSONFile(e.target.files[0]);
+      }
+    });
+
+    // PWA Service Worker & Install Prompt
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
 
-    // --- Init ---
-    drawDoyekReferenceTicks();
-    renderMeasuresGrid();
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.hidden = false;
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.hidden = true;
+    });
+
+    // Initialize
+    drawStaticSlotMarkers();
+    applyControlsFromState();
+    syncEditorFromActive();
     renderQueue();
-    selectEditTarget(editTarget);
   </script>
 </body>
 </html>
