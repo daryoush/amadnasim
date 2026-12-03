@@ -470,6 +470,64 @@
       opacity: 1;
       transform: translateY(0);
     }
+
+    /* Measure Notes Display */
+    .notes-card {
+      grid-column: 1 / -1;
+    }
+
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .notes-header h2 {
+      margin: 0;
+    }
+
+    #notesLabel {
+      color: var(--dum);
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .notes-display {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 180px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    #notesImage {
+      max-width: 100%;
+      max-height: 420px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    .notes-placeholder {
+      color: #475569;
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 36px 16px;
+      font-style: italic;
+      max-width: 480px;
+    }
   </style>
 </head>
 <body>
@@ -487,6 +545,18 @@
   </header>
 
   <main>
+    <!-- Measure Notes Display (spans full width) -->
+    <section class="card notes-card">
+      <div class="notes-header">
+        <h2>Measure Notes</h2>
+        <span id="notesLabel">Base Signature</span>
+      </div>
+      <div class="notes-display">
+        <img id="notesImage" src="notes/markup_18293.jpg" alt="Notation for Base Signature" />
+        <div id="notesPlaceholder" class="notes-placeholder is-hidden"></div>
+      </div>
+    </section>
+
     <!-- Left Column: Rhythm Circle & Transport -->
     <section class="card">
       <h2>
@@ -614,6 +684,27 @@
       { id: "M12", line: 6, label: "M12 (dâ-raš ko-nad)", timing: "1/8 1/16 1/16 1/8 1/8 1/4 1/4", pattern: "dum tak ka tak dum rest rest" }
     ];
 
+    // Notation images shown for each measure while it plays / is edited.
+    // BASE = the base Dowr-e Doyek signature (markup_18293.jpg) played as the
+    // intro / first measure. M1–M12 follow the measure_NN.jpg convention.
+    // If a file is not present yet, the <img> onerror handler falls back to a
+    // placeholder naming the expected path — just drop the JPG into ./notes/.
+    const MEASURE_IMAGES = {
+      BASE: "notes/markup_18293.jpg",
+      M1:  "notes/measure_01.jpg",
+      M2:  "notes/measure_02.jpg",
+      M3:  "notes/measure_03.jpg",
+      M4:  "notes/measure_04.jpg",
+      M5:  "notes/measure_05.jpg",
+      M6:  "notes/measure_06.jpg",
+      M7:  "notes/measure_07.jpg",
+      M8:  "notes/measure_08.jpg",
+      M9:  "notes/measure_09.jpg",
+      M10: "notes/measure_10.jpg",
+      M11: "notes/measure_11.jpg",
+      M12: "notes/measure_12.jpg"
+    };
+
     function cloneDefaults() {
       return {
         tempo: 138,
@@ -671,6 +762,40 @@
     function getItemById(id) {
       if (id === "BASE") return state.base;
       return state.measures.find(m => m.id === id) || state.base;
+    }
+
+    // --- Measure Notes display ---
+    // Swaps the notation image to match the measure currently playing or
+    // being edited. Short-circuits when the id is unchanged to avoid
+    // re-loading the same image on every animation frame.
+    let lastNotesMeasureId = null;
+    function showNotesForMeasure(id, force = false) {
+      if (!force && id === lastNotesMeasureId) return;
+      lastNotesMeasureId = id;
+
+      const item = getItemById(id);
+      const labelText = id === "BASE" ? "Base Signature" : (item ? item.label : id);
+      document.getElementById("notesLabel").textContent = labelText;
+
+      const img = document.getElementById("notesImage");
+      const placeholder = document.getElementById("notesPlaceholder");
+      const src = MEASURE_IMAGES[id];
+
+      if (src) {
+        // Remember what we asked for so the onerror handler can name the
+        // missing file in the placeholder (e.g. for M8–M12 not yet supplied).
+        img.dataset.expectedSrc = src;
+        img.dataset.expectedLabel = labelText;
+        img.alt = `Notation for ${labelText}`;
+        img.classList.remove("is-hidden");
+        placeholder.classList.add("is-hidden");
+        img.src = src; // triggers the img "error" handler if the file is absent
+      } else {
+        img.removeAttribute("src");
+        img.classList.add("is-hidden");
+        placeholder.classList.remove("is-hidden");
+        placeholder.textContent = `No notation image available for ${labelText}.`;
+      }
     }
 
     function isMeasureModified(m) {
@@ -930,6 +1055,7 @@
       document.getElementById("playBtn").classList.add("playing");
       document.getElementById("playBtn").textContent = "❚❚ Playing";
 
+      showNotesForMeasure(playbackPlaylist[0].id, true);
       tickPlayback();
     }
 
@@ -951,6 +1077,7 @@
         hand.setAttribute("y2", "-112");
         const active = getItemById(state.activeId);
         renderCircleNodes(parseDivisions(active.timing, active.pattern), -1);
+        showNotesForMeasure(state.activeId, true);
         renderQueue();
       }
     }
@@ -990,6 +1117,7 @@
             return;
           }
         }
+        showNotesForMeasure(playbackPlaylist[currentStepIndex].id);
         renderQueue();
       }
 
@@ -1042,6 +1170,7 @@
       updateParseStatus();
       if (!isPlaying) {
         renderCircleNodes(parseDivisions(item.timing, item.pattern), -1);
+        showNotesForMeasure(state.activeId);
       }
       renderLines();
     }
@@ -1405,6 +1534,21 @@
     });
 
     // Initialize
+    // Graceful fallback: if a notation image is missing on disk (e.g. M8–M12
+    // not yet supplied), hide the broken <img> and surface a placeholder that
+    // names the expected file path so the user knows what to add.
+    (function attachNotesErrorHandler() {
+      const notesImg = document.getElementById("notesImage");
+      if (!notesImg) return;
+      notesImg.addEventListener("error", () => {
+        notesImg.classList.add("is-hidden");
+        const ph = document.getElementById("notesPlaceholder");
+        const expected = notesImg.dataset.expectedSrc || "(unknown path)";
+        const label = notesImg.dataset.expectedLabel || "this measure";
+        ph.classList.remove("is-hidden");
+        ph.textContent = `Notation image for ${label} not found. Add the file at "${expected}" to display it.`;
+      });
+    })();
     drawStaticSlotMarkers();
     applyControlsFromState();
     syncEditorFromActive();
