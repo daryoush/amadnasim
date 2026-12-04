@@ -16,22 +16,22 @@
       "id": "M1",
       "line": 1,
       "label": "M1 (â-mad na-si-)",
-      "timing": "1/16 1/16 2/8 1/8 2/8 2/8",
-      "pattern": "dum ka tak tak dum tak"
+      "timing": "1/16 1/16 2/8 1/8 3/32 1/32 1/16 1/16 2/8",
+      "pattern": "dum ka tak tak dum ka ka ka tak"
     },
     {
       "id": "M2",
       "line": 1,
       "label": "M2 (me sob-ho dâm)",
-      "timing": "3/16 1/16 1/8 1/8 3/16 1/16 1/4",
-      "pattern": "dum ka tak tak dum ka tak "
+      "timing": "3/16 1/16 1/8 1/8 3/16 1/16 1/16 1/16 1/16 1/16",
+      "pattern": "dum ka tak tak dum ka tak  ka ka kak "
     },
     {
       "id": "M3",
       "line": 2,
       "label": "M3 (tar-sam ke â ko-)",
-      "timing": "1/16 1/16 2/8 1/8 3/16 1/16 1/4",
-      "pattern": "dum ka tak  tak dum ka tak"
+      "timing": "1/16 1/16 2/8 1/8 3/16 1/16 1/16 1/16 1/16 1/16",
+      "pattern": "dum ka tak  tak dum tak ka ka ka ka"
     },
     {
       "id": "M4",
