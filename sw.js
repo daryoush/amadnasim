@@ -1,9 +1,10 @@
-const CACHE_NAME = 'amadnasim-cache-v5';
+const CACHE_NAME = 'amadnasim-cache-v6';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
+  './default_measures.json',
   './notes/markup_18293.jpg',
   './notes/measure_01.jpg',
   './notes/measure_02.jpg',

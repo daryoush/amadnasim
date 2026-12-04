@@ -1,0 +1,106 @@
+{
+  "app": "amadnasim",
+  "version": 1,
+  "exportedAt": "2026-12-04T01:16:40.529Z",
+  "tempo": 138,
+  "baseIntro": true,
+  "loop": true,
+  "base": {
+    "id": "BASE",
+    "name": "Base Doyek",
+    "timing": "1/8 1/4 1/8 1/4 1/4",
+    "pattern": "dum tak tak dum tak"
+  },
+  "measures": [
+    {
+      "id": "M1",
+      "line": 1,
+      "label": "M1 (â-mad na-si-)",
+      "timing": "1/8 1/8 1/8 1/16 1/16 1/16 1/16 1/4",
+      "pattern": "dum tak ka tak ka tak ka tak"
+    },
+    {
+      "id": "M2",
+      "line": 1,
+      "label": "M2 (me sob-ho dâm)",
+      "timing": "3/16 1/16 1/8 1/8 3/16 1/16 1/4",
+      "pattern": "dum tak ka tak dum tak tak"
+    },
+    {
+      "id": "M3",
+      "line": 2,
+      "label": "M3 (tar-sam ke â ko-)",
+      "timing": "1/16 1/16 1/4 1/8 3/16 1/4",
+      "pattern": "rest tak ka tak dum ka tak"
+    },
+    {
+      "id": "M4",
+      "line": 2,
+      "label": "M4 (-zâ-raš ko-nad mâ)",
+      "timing": "3/16 1/16 1/8 1/8 3/8",
+      "pattern": "dum tak ka tak dum rest "
+    },
+    {
+      "id": "M5",
+      "line": 3,
+      "label": "M5 (tah-ri ke zol-)",
+      "timing": "1/8 1/8 1/4 1/8 1/8 1/4",
+      "pattern": "rest tak ka dum ka tak"
+    },
+    {
+      "id": "M6",
+      "line": 3,
+      "label": "M6 (fe 'an-ba-raš)",
+      "timing": "1/8 1/8 1/4 1/8 1/4 1/8",
+      "pattern": "dum tak ka dum tak rest"
+    },
+    {
+      "id": "M7",
+      "line": 4,
+      "label": "M7 (tah-ri ke zol-)",
+      "timing": "1/8 1/8 1/4 1/8 1/8 1/4",
+      "pattern": "rest tak ka dum ka tak"
+    },
+    {
+      "id": "M8",
+      "line": 4,
+      "label": "M8 (fe 'an-ba-raš)",
+      "timing": "1/8 1/8 1/4 1/8 1/4 1/8",
+      "pattern": "dum tak ka dum rest rest"
+    },
+    {
+      "id": "M9",
+      "line": 5,
+      "label": "M9 (az xâ-bo-bi-)",
+      "timing": "1/8 1/8 1/8 1/16 1/16 1/16 1/16 1/4",
+      "pattern": "rest tak ka tak ka tak ka tak"
+    },
+    {
+      "id": "M10",
+      "line": 5,
+      "label": "M10 (dâ-raš ko-nad a mân)",
+      "timing": "1/8 1/16 1/16 1/8 1/8 1/4 1/4",
+      "pattern": "dum tak ka tak dum rest rest"
+    },
+    {
+      "id": "M11",
+      "line": 6,
+      "label": "M11 (az xâ-bo-bi-)",
+      "timing": "1/8 1/8 1/8 1/8 1/8 1/8 1/4",
+      "pattern": "rest tak ka tak dum ka tak"
+    },
+    {
+      "id": "M12",
+      "line": 6,
+      "label": "M12 (dâ-raš ko-nad)",
+      "timing": "1/8 1/16 1/16 1/8 1/8 1/4 1/4",
+      "pattern": "dum tak ka tak dum rest rest"
+    }
+  ],
+  "queue": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+  ]
+}

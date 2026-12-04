@@ -662,14 +662,23 @@
   <script>
     const STORAGE_KEY = "amadnasim_state_v3";
 
-    const DEFAULT_BASE = {
+    // Defaults are loaded from default_measures.json at startup (see
+    // loadDefaultsFromJSON). The values below are a built-in fallback used
+    // only if that file cannot be fetched or fails validation, so the app
+    // still works offline / before the service worker caches the JSON.
+    const DEFAULTS_URL = "default_measures.json";
+    let DEFAULT_TEMPO = 138;
+    let DEFAULT_BASEINTRO = true;
+    let DEFAULT_LOOP = true;
+    let DEFAULT_QUEUE = [];
+    let DEFAULT_BASE = {
       id: "BASE",
       name: "Base Doyek",
       timing: "1/8 1/4 1/8 1/4 1/4",
       pattern: "dum tak tak dum tak"
     };
 
-    const DEFAULT_MEASURES = [
+    let DEFAULT_MEASURES = [
       { id: "M1", line: 1, label: "M1 (â-mad na-si-)", timing: "1/8 1/8 1/8 1/16 1/16 1/16 1/16 1/4", pattern: "rest tak ka tak ka tak ka tak" },
       { id: "M2", line: 1, label: "M2 (me sob-ho dâm)", timing: "1/8 1/16 1/16 1/8 1/8 1/4 1/4", pattern: "dum tak ka tak dum tak rest" },
       { id: "M3", line: 2, label: "M3 (tar-sam ke â ko-)", timing: "1/8 1/8 1/8 1/8 1/8 1/8 1/4", pattern: "rest tak ka tak dum ka tak" },
@@ -707,14 +716,57 @@
 
     function cloneDefaults() {
       return {
-        tempo: 138,
-        baseIntro: true,
-        loop: true,
+        tempo: DEFAULT_TEMPO,
+        baseIntro: DEFAULT_BASEINTRO,
+        loop: DEFAULT_LOOP,
         activeId: "BASE",
         base: { ...DEFAULT_BASE },
         measures: DEFAULT_MEASURES.map(m => ({ ...m })),
-        queue: []
+        queue: [...DEFAULT_QUEUE]
       };
+    }
+
+    // Load the default tempo, base signature, measures and queue from
+    // default_measures.json. Called once at startup; on any failure the
+    // built-in fallback constants above remain in effect.
+    async function loadDefaultsFromJSON() {
+      try {
+        const res = await fetch(DEFAULTS_URL);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const baseOk = data && data.base
+          && typeof data.base.timing === "string"
+          && typeof data.base.pattern === "string";
+        const measuresOk = Array.isArray(data.measures) && data.measures.length === 12;
+        if (!baseOk || !measuresOk) {
+          console.warn("default_measures.json: invalid shape — using fallback defaults.");
+          return;
+        }
+        DEFAULT_BASE = {
+          id: "BASE",
+          name: data.base.name || "Base Doyek",
+          timing: data.base.timing,
+          pattern: data.base.pattern
+        };
+        DEFAULT_MEASURES = data.measures.map((m, idx) => ({
+          id: m.id || `M${idx + 1}`,
+          line: m.line || Math.floor(idx / 2) + 1,
+          label: m.label || `M${idx + 1}`,
+          timing: typeof m.timing === "string" ? m.timing : "",
+          pattern: typeof m.pattern === "string" ? m.pattern : ""
+        }));
+        const t = Number(data.tempo);
+        if (Number.isFinite(t) && t >= 60 && t <= 240) DEFAULT_TEMPO = t;
+        if (typeof data.baseIntro === "boolean") DEFAULT_BASEINTRO = data.baseIntro;
+        if (typeof data.loop === "boolean") DEFAULT_LOOP = data.loop;
+        if (Array.isArray(data.queue)) {
+          DEFAULT_QUEUE = data.queue.filter(
+            id => id === "BASE" || DEFAULT_MEASURES.some(m => m.id === id)
+          );
+        }
+      } catch (err) {
+        console.warn(`Could not load ${DEFAULTS_URL}: ${err.message} — using fallback defaults.`);
+      }
     }
 
     let state = loadState();
@@ -1550,9 +1602,17 @@
       });
     })();
     drawStaticSlotMarkers();
+    // Render once with the built-in fallback defaults so the UI is never
+    // blank, then load default_measures.json and re-render with those.
     applyControlsFromState();
     syncEditorFromActive();
     renderQueue();
+    loadDefaultsFromJSON().then(() => {
+      state = loadState();
+      applyControlsFromState();
+      syncEditorFromActive();
+      renderQueue();
+    });
   </script>
 </body>
 </html>
