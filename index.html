@@ -568,6 +568,8 @@
         <svg id="rhythmCircle" viewBox="-150 -150 300 300">
           <!-- Outer ring -->
           <circle cx="0" cy="0" r="115" fill="#0b1220" stroke="#334155" stroke-width="2" />
+          <!-- Base-signature background wedges (dum/tak/ka/rest colored) -->
+          <g id="signatureWedges"></g>
           <circle cx="0" cy="0" r="78" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3" />
           <!-- Reference 8-slot Doyek ticks rendered via JS -->
           <g id="slotMarkers"></g>
@@ -1022,6 +1024,68 @@
       }
     }
 
+    // Base-signature background: draw the Base groove as colored wedges around
+    // the circle, one per stroke, each spanning an arc proportional to its
+    // duration. dum/tak/ka/rest use STROKE_COLORS, so e.g. the Base signature
+    // 1/8 2/8 1/8 2/8 2/8 = dum tak tak dum tak shows as five wedges (amber /
+    // sky / sky / amber / sky) behind the active beat nodes. Wedges live in an
+    // annular band (WEDGE_R_INNER..WEDGE_R_OUTER) so the center stays dark for
+    // the DOYEK label and the beat nodes (r=95) render on top.
+    const WEDGE_R_INNER = 42;
+    const WEDGE_R_OUTER = 114;
+    const WEDGE_OPACITY = 0.8;
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    function polar(angleRad, radius) {
+      return [Math.cos(angleRad) * radius, Math.sin(angleRad) * radius];
+    }
+
+    function annularSectorPath(startAngle, endAngle, rInner, rOuter) {
+      const [ix1, iy1] = polar(startAngle, rInner);
+      const [ox1, oy1] = polar(startAngle, rOuter);
+      const [ox2, oy2] = polar(endAngle, rOuter);
+      const [ix2, iy2] = polar(endAngle, rInner);
+      const largeArc = (endAngle - startAngle) > Math.PI ? 1 : 0;
+      return [
+        `M ${ix1.toFixed(3)} ${iy1.toFixed(3)}`,
+        `L ${ox1.toFixed(3)} ${oy1.toFixed(3)}`,
+        `A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${ox2.toFixed(3)} ${oy2.toFixed(3)}`,
+        `L ${ix2.toFixed(3)} ${iy2.toFixed(3)}`,
+        `A ${rInner} ${rInner} 0 ${largeArc} 0 ${ix1.toFixed(3)} ${iy1.toFixed(3)}`,
+        "Z"
+      ].join(" ");
+    }
+
+    function drawSignatureWedges() {
+      const g = document.getElementById("signatureWedges");
+      if (!g) return;
+      g.innerHTML = "";
+      const parsed = parseDivisions(state.base.timing, state.base.pattern);
+      if (parsed.error || parsed.totalWhole <= 0 || parsed.events.length === 0) return;
+      const TWO_PI = Math.PI * 2;
+      parsed.events.forEach((ev) => {
+        const startFrac = ev.startWhole / parsed.totalWhole;
+        const endFrac = (ev.startWhole + ev.durationWhole) / parsed.totalWhole;
+        const span = (endFrac - startFrac) * TWO_PI;
+        // A single SVG arc cannot span a full circle; split >=360° wedges.
+        const halves = span >= TWO_PI - 1e-6 ? 2 : 1;
+        const fill = STROKE_COLORS[ev.stroke] || STROKE_COLORS.rest;
+        for (let h = 0; h < halves; h++) {
+          const f0 = startFrac + (h / halves) * (endFrac - startFrac);
+          const f1 = startFrac + ((h + 1) / halves) * (endFrac - startFrac);
+          const a0 = f0 * TWO_PI - Math.PI / 2;
+          const a1 = f1 * TWO_PI - Math.PI / 2;
+          const path = document.createElementNS(SVG_NS, "path");
+          path.setAttribute("d", annularSectorPath(a0, a1, WEDGE_R_INNER, WEDGE_R_OUTER));
+          path.setAttribute("fill", fill);
+          path.setAttribute("fill-opacity", String(WEDGE_OPACITY));
+          path.setAttribute("stroke", "#0b1220");
+          path.setAttribute("stroke-width", "1");
+          g.appendChild(path);
+        }
+      });
+    }
+
     function renderCircleNodes(parsed, activeEventIdx = -1) {
       const g = document.getElementById("beatNodes");
       g.innerHTML = "";
@@ -1223,6 +1287,7 @@
       if (!isPlaying) {
         renderCircleNodes(parseDivisions(item.timing, item.pattern), -1);
         showNotesForMeasure(state.activeId);
+        drawSignatureWedges();
       }
       renderLines();
     }
@@ -1251,6 +1316,7 @@
       if (!parsed.error && !isPlaying) {
         renderCircleNodes(parsed, -1);
       }
+      if (state.activeId === "BASE") drawSignatureWedges();
       renderLines();
       syncEditorBadgeOnly();
     }
