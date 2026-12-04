@@ -17,28 +17,28 @@
       "line": 1,
       "label": "M1 (â-mad na-si-)",
       "timing": "1/16 1/16 2/8 1/8 2/8 2/8",
-      "pattern": "dum rest tak ta tak dum"
+      "pattern": "dum ka tak tak dum tak"
     },
     {
       "id": "M2",
       "line": 1,
       "label": "M2 (me sob-ho dâm)",
       "timing": "3/16 1/16 1/8 1/8 3/16 1/16 1/4",
-      "pattern": "dum rest tak tak dum tak tak"
+      "pattern": "dum ka tak tak dum ka tak "
     },
     {
       "id": "M3",
       "line": 2,
       "label": "M3 (tar-sam ke â ko-)",
       "timing": "1/16 1/16 2/8 1/8 3/16 1/16 1/4",
-      "pattern": "dum rest tak  tak dum rest tak"
+      "pattern": "dum ka tak  tak dum ka tak"
     },
     {
       "id": "M4",
       "line": 2,
       "label": "M4 (-zâ-raš ko-nad mâ)",
       "timing": "3/16 1/16 1/8 1/8 3/8 1/8",
-      "pattern": "dum tak ka tak dum rest "
+      "pattern": "dum ka tak tak dum rest "
     },
     {
       "id": "M5",
