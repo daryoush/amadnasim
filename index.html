@@ -224,6 +224,47 @@
       font-size: 0.9rem;
     }
 
+    .ka-swing-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .ka-swing-title {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+    .ka-swing-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ka-swing-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ka-swing-row label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ka);
+      width: 30px;
+    }
+    .ka-swing-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--ka);
+    }
+    .ka-swing-val {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--ka);
+      min-width: 48px;
+      text-align: right;
+      font-size: 0.85rem;
+    }
+
     .toggles {
       display: flex;
       flex-direction: column;
@@ -595,6 +636,32 @@
         <span class="tempo-val" id="tempoDisplay">♪ = 138</span>
       </div>
 
+      <div class="ka-swing-box">
+        <div class="ka-swing-title">Ka Swing — shifts <strong>ka1–ka4</strong> earlier (−) or later (+) within their slot. <strong>0%</strong> = on the beat. Offset is a % of each ka's own duration.</div>
+        <div class="ka-swing-grid">
+          <div class="ka-swing-row">
+            <label for="kaSwing1">ka1</label>
+            <input type="range" id="kaSwing1" min="-100" max="100" step="1" value="0" />
+            <span class="ka-swing-val" id="kaSwing1Val">0%</span>
+          </div>
+          <div class="ka-swing-row">
+            <label for="kaSwing2">ka2</label>
+            <input type="range" id="kaSwing2" min="-100" max="100" step="1" value="0" />
+            <span class="ka-swing-val" id="kaSwing2Val">0%</span>
+          </div>
+          <div class="ka-swing-row">
+            <label for="kaSwing3">ka3</label>
+            <input type="range" id="kaSwing3" min="-100" max="100" step="1" value="0" />
+            <span class="ka-swing-val" id="kaSwing3Val">0%</span>
+          </div>
+          <div class="ka-swing-row">
+            <label for="kaSwing4">ka4</label>
+            <input type="range" id="kaSwing4" min="-100" max="100" step="1" value="0" />
+            <span class="ka-swing-val" id="kaSwing4Val">0%</span>
+          </div>
+        </div>
+      </div>
+
       <div class="toggles">
         <label>
           <input type="checkbox" id="baseIntroToggle" checked />
@@ -629,7 +696,7 @@
           <input type="text" id="timingInput" spellcheck="false" />
         </div>
         <div class="field">
-          <label for="patternInput">Stroke Pattern (dum, tak, ka, rest)</label>
+          <label for="patternInput">Stroke Pattern (dum, tak, ka, ka1–ka4, rest)</label>
           <input type="text" id="patternInput" spellcheck="false" />
         </div>
       </div>
@@ -724,7 +791,8 @@
         activeId: "BASE",
         base: { ...DEFAULT_BASE },
         measures: DEFAULT_MEASURES.map(m => ({ ...m })),
-        queue: [...DEFAULT_QUEUE]
+        queue: [...DEFAULT_QUEUE],
+        kaSwing: defaultKaSwing()
       };
     }
 
@@ -790,7 +858,8 @@
             : def.measures,
           queue: Array.isArray(parsed.queue)
             ? parsed.queue.filter(id => id === "BASE" || def.measures.some(m => m.id === id))
-            : []
+            : [],
+          kaSwing: mergeKaSwing(parsed.kaSwing)
         };
       } catch (e) {
         return cloneDefaults();
@@ -891,7 +960,7 @@
         if (dotted) val *= 1.5;
 
         const rawStroke = strokes.length > 0 ? strokes[i % strokes.length].toLowerCase() : "tak";
-        const stroke = ["dum", "tak", "ka", "rest", "-"].includes(rawStroke)
+        const stroke = ["dum", "tak", "ka", "ka1", "ka2", "ka3", "ka4", "rest", "-"].includes(rawStroke)
           ? (rawStroke === "-" ? "rest" : rawStroke)
           : "tak";
 
@@ -988,6 +1057,53 @@
       rest: "#475569"
     };
 
+    // Ka swing: ka1..ka4 are ka strokes that can be shifted earlier (−) or
+    // later (+) within their own time slot. A slider per variant holds a
+    // percentage in [-100, 100]; 0 plays on the beat (like a plain ka). The
+    // offset is a fraction of the stroke's own duration, so a ka1 of 1/8 at
+    // +50% starts 1/16 later. Plain "ka" is never shifted. These helpers are
+    // function declarations so cloneDefaults/loadState (which run before this
+    // line is reached during init) can use defaultKaSwing/mergeKaSwing.
+    function kaVariantNum(stroke) {
+      const m = /^ka([1-4])$/.exec(stroke);
+      return m ? Number(m[1]) : 0;
+    }
+    function strokeSound(stroke) {
+      return kaVariantNum(stroke) > 0 ? "ka" : stroke;
+    }
+    function strokeColor(stroke) {
+      return STROKE_COLORS[strokeSound(stroke)] || STROKE_COLORS.rest;
+    }
+    function strokeLabel(stroke) {
+      const n = kaVariantNum(stroke);
+      return n > 0 ? `K${n}` : stroke.toUpperCase();
+    }
+    function kaSwingPercent(stroke) {
+      const n = kaVariantNum(stroke);
+      return n > 0 ? Number(state.kaSwing[`ka${n}`]) || 0 : 0;
+    }
+    // Whole-note offset for an event (0 for non-kaN strokes).
+    function swingOffsetWhole(ev) {
+      return (kaSwingPercent(ev.stroke) / 100) * ev.durationWhole;
+    }
+    function defaultKaSwing() {
+      return { ka1: 0, ka2: 0, ka3: 0, ka4: 0 };
+    }
+    // Clamp an arbitrary loaded object to the four known keys, range -100..100.
+    function mergeKaSwing(input) {
+      const out = defaultKaSwing();
+      if (input && typeof input === "object") {
+        for (const k of ["ka1", "ka2", "ka3", "ka4"]) {
+          const v = Number(input[k]);
+          out[k] = Number.isFinite(v) ? Math.max(-100, Math.min(100, v)) : 0;
+        }
+      }
+      return out;
+    }
+    function formatKaSwing(v) {
+      return v > 0 ? `+${v}%` : `${v}%`;
+    }
+
     function drawStaticSlotMarkers() {
       const g = document.getElementById("slotMarkers");
       g.innerHTML = "";
@@ -1069,7 +1185,7 @@
         const span = (endFrac - startFrac) * TWO_PI;
         // A single SVG arc cannot span a full circle; split >=360° wedges.
         const halves = span >= TWO_PI - 1e-6 ? 2 : 1;
-        const fill = STROKE_COLORS[ev.stroke] || STROKE_COLORS.rest;
+        const fill = strokeColor(ev.stroke);
         for (let h = 0; h < halves; h++) {
           const f0 = startFrac + (h / halves) * (endFrac - startFrac);
           const f1 = startFrac + ((h + 1) / halves) * (endFrac - startFrac);
@@ -1092,20 +1208,24 @@
       if (!parsed || parsed.events.length === 0 || parsed.totalWhole <= 0) return;
 
       parsed.events.forEach((ev, idx) => {
-        const frac = ev.startWhole / parsed.totalWhole;
+        // ka1..ka4 are drawn at their swung position; other strokes at nominal.
+        const swungStart = ev.startWhole + swingOffsetWhole(ev);
+        const frac = swungStart / parsed.totalWhole;
         const angle = frac * Math.PI * 2 - Math.PI / 2;
         const r = 95;
         const cx = Math.cos(angle) * r;
         const cy = Math.sin(angle) * r;
         const isCurrent = idx === activeEventIdx;
-        const radius = ev.stroke === "dum" ? 13 : ev.stroke === "tak" ? 11 : ev.stroke === "ka" ? 9 : 7;
+        const base = strokeSound(ev.stroke); // dum | tak | ka | rest
+        const radius = base === "dum" ? 13 : base === "tak" ? 11 : base === "ka" ? 9 : 7;
+        const color = strokeColor(ev.stroke);
 
         const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         circle.setAttribute("cx", cx);
         circle.setAttribute("cy", cy);
         circle.setAttribute("r", isCurrent ? radius + 4 : radius);
-        circle.setAttribute("fill", ev.stroke === "rest" ? "#1e293b" : STROKE_COLORS[ev.stroke]);
-        circle.setAttribute("stroke", isCurrent ? "#ffffff" : STROKE_COLORS[ev.stroke]);
+        circle.setAttribute("fill", ev.stroke === "rest" ? "#1e293b" : color);
+        circle.setAttribute("stroke", isCurrent ? "#ffffff" : color);
         circle.setAttribute("stroke-width", isCurrent ? "3" : "1.5");
         g.appendChild(circle);
 
@@ -1117,7 +1237,7 @@
           label.setAttribute("font-size", "8.5");
           label.setAttribute("font-weight", "800");
           label.setAttribute("fill", "#0f172a");
-          label.textContent = ev.stroke.toUpperCase();
+          label.textContent = strokeLabel(ev.stroke);
           g.appendChild(label);
         }
       });
@@ -1252,18 +1372,21 @@
       document.getElementById("nowPlayingLabel").textContent =
         activeStep.isIntro ? "Base Intro" : `Playing: ${activeStep.label}`;
 
-      // Trigger events
+      // Trigger events. ka1..ka4 are shifted by their swing offset (a fraction
+      // of the stroke's own duration); other strokes keep their nominal time.
       let currentEventIdx = -1;
       for (let i = 0; i < activeParsed.events.length; i++) {
         const ev = activeParsed.events[i];
-        const evStartSec = ev.startWhole * wholeDurationSec;
-        const evEndSec = (ev.startWhole + ev.durationWhole) * wholeDurationSec;
+        const swingSec = swingOffsetWhole(ev) * wholeDurationSec;
+        const evStartSec = ev.startWhole * wholeDurationSec + swingSec;
+        const evDurSec = ev.durationWhole * wholeDurationSec;
+        const evEndSec = evStartSec + evDurSec;
         if (elapsed >= evStartSec && elapsed < evEndSec) {
           currentEventIdx = i;
         }
         if (i > lastTriggeredEventIdx && elapsed >= evStartSec - 0.008) {
           lastTriggeredEventIdx = i;
-          playStrokeSound(ev.stroke, Math.max(now, stepStartTime + evStartSec));
+          playStrokeSound(strokeSound(ev.stroke), Math.max(now, stepStartTime + evStartSec));
           document.getElementById("centerStrokeText").textContent =
             ev.stroke === "rest" ? "REST" : ev.stroke.toUpperCase();
         }
@@ -1532,6 +1655,11 @@
       document.getElementById("tempoDisplay").textContent = `♪ = ${state.tempo}`;
       document.getElementById("baseIntroToggle").checked = state.baseIntro;
       document.getElementById("loopToggle").checked = state.loop;
+      for (const n of [1, 2, 3, 4]) {
+        const v = Number(state.kaSwing[`ka${n}`]) || 0;
+        document.getElementById(`kaSwing${n}`).value = v;
+        document.getElementById(`kaSwing${n}Val`).textContent = formatKaSwing(v);
+      }
     }
 
     // Event Listeners
@@ -1565,6 +1693,20 @@
       state.loop = e.target.checked;
       saveState();
     });
+
+    // Ka swing sliders: update state, display, and (when idle) the node positions.
+    for (const n of [1, 2, 3, 4]) {
+      document.getElementById(`kaSwing${n}`).addEventListener("input", (e) => {
+        const v = Math.max(-100, Math.min(100, Number(e.target.value) || 0));
+        state.kaSwing[`ka${n}`] = v;
+        document.getElementById(`kaSwing${n}Val`).textContent = formatKaSwing(v);
+        saveState();
+        if (!isPlaying) {
+          const it = getItemById(state.activeId);
+          renderCircleNodes(parseDivisions(it.timing, it.pattern), -1);
+        }
+      });
+    }
 
     document.getElementById("timingInput").addEventListener("input", handleEditorInput);
     document.getElementById("patternInput").addEventListener("input", handleEditorInput);
